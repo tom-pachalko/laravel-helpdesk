@@ -225,7 +225,9 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 ### 2. Domain model
 - `companies`, `company_user`, `tickets`, `messages`, `attachments`, `ticket_events`
 - Enums: status, priority, role
+- Query scopes + eager load on lists/threads; `preventLazyLoading` in `local` + `testing` (see § E)
 - Factories + seeder (one company, agents, sample tickets)
+- Prefer small slices (2a–2e) over one giant domain step
 
 ### 3. Auth and roles
 - Customer portal auth (Fortify or light Breeze)
@@ -295,3 +297,15 @@ RabbitMQ, Elasticsearch, Passport (OAuth2 server), Cashier, Octane, Inertia alon
 | Quality | Pint + Larastan + PHPMD + Make |
 
 Compose/Make contract → planning item 3 (above). QA tooling → planning item 4 (above).
+
+---
+
+## E. Laravel mechanisms (showcase map)
+
+Canonical detail: [`docs/superpowers/specs/2026-12-18-laravel-mechanisms-map-design.md`](../superpowers/specs/2026-12-18-laravel-mechanisms-map-design.md). No separate epic — absorb into Impl 2/3/7 and Phase 2.
+
+| Bucket | Mechanisms |
+|--------|------------|
+| **MVP** | Container/providers as needed; Eloquent (no EAV, no Repository-for-everything); enum casts; eager load on lists/threads; `Model::preventLazyLoading()` in `local` + `testing`; query scopes (company, open/closed); Policies (+ light Gates); Form Requests for classic HTTP / Livewire `rules()`; status transition Action; Events + `ShouldQueue` mail; Jobs + Redis; `DB::transaction` in Actions; Artisan/Make as needed; simple cache OK |
+| **Later** | Horizon; Scheduler (e.g. auto-close stale); `lockForUpdate` if assignment races; Pipeline if transition rules grow complex; API Resources only if a JSON API appears; cache tags when invalidation is real |
+| **Skip** | Contextual Binding without two real implementations; EAV; Repository wrapping every model; interceptor-style Decorators “for show”; API Resources without an API; Horizon/Schedule/cache-tags only to pad a topics list |

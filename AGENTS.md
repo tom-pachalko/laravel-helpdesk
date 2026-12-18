@@ -11,6 +11,7 @@ Cursor install: `/add-plugin superpowers` .
 ## Collaboration
 
 - Small, incremental changes. Ask before large architectural shifts.
+- Break work into small, logical tasks (plans and implementation). Prefer splitting a large step (e.g. “domain model”) into focused slices that each ship a testable unit.
 - Explain important Laravel tradeoffs briefly in chat; keep committed docs product-focused.
 - Chat: Polish is fine. Repo surface: English (rules, README, comments, Makefile help, commits). UI default: English.
 - Do **not** run git commands (`init`, `add`, `commit`, `push`, etc.). The user owns all version control.
