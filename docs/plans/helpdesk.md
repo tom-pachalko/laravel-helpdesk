@@ -1,0 +1,297 @@
+# Helpdesk — delivery plan
+
+## Direction (planning item 1 — done)
+
+- **Product:** helpdesk — public portal (anonymous + logged-in customer) + company agent panel
+- **Stack:** Laravel + **Livewire 3** (portal) + **Filament** (panel) + Fortify/Breeze-lite; **no Jetstream**; **no** Passport / RabbitMQ / Elasticsearch / full REST API in MVP
+- **MVP+:** Redis (cache + queue), rate limiting, signed tracking, Enum workflow, Pest, file logs (`daily` / `stack`)
+- **Phase 2:** 2FA, Socialite, Horizon, Reverb, webhooks, Scout…
+- **Happy path:** guest submits ticket → agent replies in Filament → customer sees reply (mail + tracking/portal)
+
+```mermaid
+flowchart TB
+  subgraph planning [Planning]
+    P2[2_Agent_rules]
+    P3[3_Local_env]
+    P4[4_QA_tooling]
+  end
+  subgraph mvp [MVP_implementation]
+    I1[1_Scaffold_Docker_Redis]
+    I2[2_Domain_model]
+    I3[3_Auth_roles]
+    I4[4_Guest_portal]
+    I5[5_Customer_portal]
+    I6[6_Filament_panel]
+    I7[7_Attachments_mail_events]
+    I8[8_Seed_tests_README]
+  end
+  subgraph phase2 [Phase_2]
+    F2[2FA_Socialite_Horizon_Reverb]
+  end
+  P2 --> P3 --> P4 --> I1 --> I2 --> I3 --> I4 --> I5 --> I6 --> I7 --> I8 --> F2
+```
+
+---
+
+## A. Planning (before application code)
+
+| # | Item | Outcome |
+|---|------|---------|
+| **1** | Domain, scope, technologies | This document — **done** |
+| **2** | Agent collaboration rules | **Superpowers** + `AGENTS.md` + `.cursor/rules/*` — **done** |
+| **3** | Local environment & services | Compose: nginx/php, MySQL, **Redis**, Mailpit, Adminer; Make; `.env.example` — **done** (files in Impl 1) |
+| **4** | Tools, scripts, tests, code quality | Pest, Pint, PHPStan/Larastan, PHPMD, `make qa` / `make test` / `make test-coverage` — **done** (configs in Impl 1) |
+
+Scaffold the app only after items 2–4 are agreed.
+
+---
+
+## Planning item 2: agent collaboration (Superpowers + project rules)
+
+### Verdict
+
+Use **Superpowers** (Cursor: `/add-plugin superpowers`) for brainstorm → plan → TDD → review → finish branch. Project-specific rules live in `AGENTS.md` and `.cursor/rules/`.
+
+### CLI
+
+- Agent **may** run `make` / Artisan / Composer / tests.
+- Must state **what** ran and **why** (short), e.g. `Running: make test — verify guest tracking`.
+- Prefer Makefile wrappers.
+- Ask before destructive/irreversible ops (`migrate:fresh`, `down -v`, force push) and before first `make up` on a fresh setup if not already confirmed.
+- Commit / push / PR only when the user asks.
+
+### Process defaults
+
+| Topic | Rule |
+|-------|------|
+| **TDD vs scaffolding** | TDD for domain logic (status workflow, policies, tracking, mail/queue). Pure install scaffolding (Compose, Filament require) may be install-first, then behavior tests. |
+| **Worktrees** | Default from Impl 2+. Optional for Impl 1 on empty repo. |
+| **Subagent vs inline** | Default **executing-plans**; subagents when tasks are large/independent or context bloats. |
+| **Language** | Chat: Polish OK. Repo surface: English (rules, README, comments, Makefile, commits). UI default English. |
+| **Scope lock** | No Passport, RabbitMQ, Elasticsearch, Jetstream, full Sanctum CRUD in MVP unless user approves. |
+| **DoD** | Tests pass (or justified scaffold exception); Pint/PHPStan not regressing; short summary + manual check notes. |
+
+### Layout
+
+| Path | Role |
+|------|------|
+| `AGENTS.md` | Universal agent brief |
+| `docs/plans/*.md` | Canonical plans (this file) |
+| `.cursor/rules/*.mdc` | Cursor always-on rules |
+
+Install Superpowers per IDE; process remains readable from `AGENTS.md` without the plugin.
+
+---
+
+## Planning item 3: local environment & services
+
+### Verdict
+
+Custom Docker Compose (not Sail), driven by a root **Makefile**: **nginx**, **php-fpm 8.5**, **MySQL 9**, **Redis** (with **phpredis** in the PHP image), **Mailpit**, **Adminer**. Xdebug installed, **off by default**. Commit a Laravel-oriented **`.env.example`** with Impl 1. Cursor always-on detail: `.cursor/rules/docker-and-makefile.mdc`.
+
+### Convention
+
+- **One Compose stack at a time** on host ports `80`, `3306`, `8081`, `8025`.
+- Unique Docker container / network / volume names (`helpdesk-*`) so leftover containers do not clash by name.
+- No shared Traefik/proxy in MVP (YAGNI).
+
+### Services and ports
+
+| Service | Role | Host access |
+|---------|------|-------------|
+| nginx | HTTP front | `http://laravel-helpdesk.localhost` (port 80); `APP_URL` matches |
+| php-fpm | App runtime (uid 1000; wait for MySQL health; **phpredis**) | via nginx only |
+| mysql | Primary DB | in-network `mysql`; host **`3306:3306`** for DBeaver (`localhost:3306`) |
+| redis | Cache + queue | in-network `redis` (no host publish required) |
+| mailpit | SMTP + UI | SMTP `mailpit:1025`; UI `http://localhost:8025` |
+| adminer | DB UI | `http://localhost:8081` |
+
+Xdebug: toggle via `make xdebug-on` / `make xdebug-off`.
+
+### Impl 1 Docker deliverables
+
+| Deliverable | Detail |
+|-------------|--------|
+| Compose services | nginx, php-fpm, MySQL, Redis, Mailpit, Adminer |
+| PHP image | PHP 8.5-fpm, uid 1000, Xdebug off by default, **phpredis** |
+| Naming | `helpdesk-*` containers/networks/volumes; nginx `server_name` / `APP_URL` → `laravel-helpdesk.localhost`; DB defaults → helpdesk |
+| `.env` | `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, `REDIS_HOST=redis` |
+
+### Make targets (MVP)
+
+| Target | Purpose |
+|--------|---------|
+| `make up` / `make down` | Start / stop the stack |
+| `make xdebug-on` / `make xdebug-off` | Toggle Xdebug |
+| `make frontend` | npm install + production build |
+| `make pint` / `make pint-fix` | Pint check / autofix |
+| `make phpstan` / `make phpmd` / `make qa` | Static analysis / quality gate |
+| `make test` | Pest (all) |
+| `make test-coverage` | Pest with HTML coverage (PCOV) |
+| `make queue-work` | Foreground `queue:work` (Redis → Mailpit) |
+| `make artisan cmd="…"` | Artisan in the php container |
+| `make composer cmd="…"` | Composer in the php container |
+| `make php cmd="…"` | Raw PHP in the php container |
+
+Horizon / Reverb Make targets only after phase 2 is in scope. Ask before first `make up` on a fresh machine and before destructive ops (`migrate:fresh`, `down -v`).
+
+### `.env.example` (keys to ship with Impl 1)
+
+| Area | Keys / values |
+|------|----------------|
+| App | `APP_URL=http://laravel-helpdesk.localhost` |
+| DB | `DB_HOST=mysql`, database/user/password matching Compose; host DBeaver → `localhost:3306` |
+| Cache / queue | `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, `REDIS_HOST=redis` |
+| Mail | Mailpit SMTP host `mailpit`, port `1025` |
+| Session / logging | Sensible defaults; logs `stack` / `daily` (+ `stderr` in container) |
+
+No secrets in git; copy `.env.example` → `.env` locally.
+
+### Layout (created in Impl 1, after planning item 4)
+
+| Path | Role |
+|------|------|
+| `docker-compose.yml` + `docker/php`, `docker/nginx` | Stack definition |
+| `Makefile` | Wrapper targets above |
+| `.env.example` | Documented local defaults |
+| `.cursor/rules/docker-and-makefile.mdc` | Agent contract (this agreement) |
+
+### DoD for this planning item
+
+- Services, ports, one-stack convention, and Redis/phpredis contract agreed — **done**
+- Aligned with `.cursor/rules/docker-and-makefile.mdc`
+- Compose / Makefile / `.env.example` files land with **MVP Impl 1** (after planning item 4)
+
+---
+
+## Planning item 4: tools, scripts, tests, code quality
+
+### Verdict
+
+MVP quality gate: **Pest** (Feature-first), **Laravel Pint**, **Larastan** (PHPStan), **PHPMD** included in **`make qa`**. Day-to-day: `make test`, `make test-coverage`, and `make qa` via Makefile (see planning item 3). Config packages and baseline files land with **Impl 1** (not before scaffold). No coverage threshold gate in MVP — report only.
+
+### Tooling
+
+| Tool | Role | Notes |
+|------|------|--------|
+| Pest | Tests | Feature tests first; Unit for small pure logic |
+| Laravel Pint | Code style | `make pint` (check), `make pint-fix` (autofix) |
+| Larastan / PHPStan | Static analysis | Starter level **5** at Impl 1; raise later if needed |
+| PHPMD | Mess detector | In **`make qa`** with Pint + PHPStan (not optional for this MVP) |
+| PCOV | Coverage driver | In PHP image; used by `make test-coverage` |
+
+### Make surface
+
+| Target | Behavior |
+|--------|----------|
+| `make test` | Pest (all) |
+| `make test-coverage` | Pest with HTML coverage report (PCOV; no % gate) |
+| `make pint` / `make pint-fix` | Style check / fix |
+| `make phpstan` | Larastan analyse |
+| `make phpmd` | PHPMD on `app/` |
+| `make qa` | Pint `--test` + PHPStan + PHPMD |
+
+Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl 7). Do not silence Pint/PHPStan/PHPMD failures without discussion.
+
+### Layout (created in Impl 1)
+
+| Path / package | Role |
+|----------------|------|
+| `pestphp/pest` (+ Laravel plugin) | Test runner |
+| `laravel/pint` | Style |
+| `larastan/larastan` | PHPStan for Laravel |
+| `phpmd/phpmd` + ruleset (e.g. `phpmd.xml`) | Mess detection |
+| `phpstan.neon` (or equivalent) | Level 5 + Larastan |
+| `tests/` | Pest Feature / Unit |
+
+### DoD for this planning item
+
+- Tooling set and `make qa` composition agreed — **done**
+- Aligned with `.cursor/rules/stack-and-architecture.mdc` and Make targets from item 3
+- Install/config files land with **MVP Impl 1**
+
+---
+
+## B. MVP implementation (in order)
+
+### 1. Project foundation
+- Laravel scaffold, git
+- Custom Docker Compose + Make (**Redis** included; not Sail)
+- Vite + Tailwind; `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`
+- QA skeleton: Pint, PHPStan/Larastan (level 5), PHPMD, Pest; PCOV + `make test-coverage`
+- GitHub Actions CI (`.github/workflows/ci.yml`) aligned with `make qa` + tests
+- Logs: `stack` / `daily` (+ `stderr` in container)
+
+### 2. Domain model
+- `companies`, `company_user`, `tickets`, `messages`, `attachments`, `ticket_events`
+- Enums: status, priority, role
+- Factories + seeder (one company, agents, sample tickets)
+
+### 3. Auth and roles
+- Customer portal auth (Fortify or light Breeze)
+- Filament panel auth
+- Roles: `customer` / `agent` / `admin`; `company_id` scope
+- Policies for tickets/attachments
+
+### 4. Guest portal
+- Livewire submit form (+ validation, **rate limit**)
+- Ticket + **tracking** (signed URL / token)
+- Status/thread view via token
+
+### 5. Customer portal
+- Livewire: own tickets, thread, reply
+- Link tickets to account by simple documented rule (e.g. email)
+
+### 6. Company panel (Filament)
+- Queue resource: filters, assignment, status/priority via workflow Action
+- Message thread
+- Manage agents (seed: one company)
+
+### 7. Attachments, mail, events
+- Private disk uploads; authorized/token downloads
+- Mail notifications → **Redis queue** → Mailpit
+- `ticket_events` on status/key actions
+- `make queue-work`; tests use sync/fake
+
+### 8. Demo polish
+- Demo seeder + README accounts
+- Pest feature tests for happy paths
+- README: stack, quick start, Laravel topics map, screenshots
+- `make qa` green
+
+**MVP done when** the happy path works end-to-end.
+
+---
+
+## C. Phase 2 (after B.8)
+
+1. Horizon  
+2. 2FA for agents/admins  
+3. Socialite (e.g. GitHub) for customers  
+4. Outbound webhooks  
+5. Reverb  
+6. Optional: Scout+Meilisearch, KB/FAQ, SLA, multi-company  
+
+---
+
+## D. Out of scope
+
+RabbitMQ, Elasticsearch, Passport (OAuth2 server), Cashier, Octane, Inertia alongside Filament, full REST API CRUD in MVP.
+
+**Auth map:** session web auth here; Socialite = phase 2; Passport = no.
+
+---
+
+## Stack summary
+
+| Layer | Choice |
+|-------|--------|
+| Portal UI | Livewire 3 + Blade + Tailwind |
+| Panel UI | Filament |
+| Auth | Fortify/Breeze-lite + Filament panel auth |
+| Queue/Cache | Redis |
+| Local mail | Mailpit |
+| Tests | Pest |
+| Quality | Pint + Larastan + PHPMD + Make |
+
+Compose/Make contract → planning item 3 (above). QA tooling → planning item 4 (above).
