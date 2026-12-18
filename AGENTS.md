@@ -6,6 +6,8 @@ Canonical plan: [`docs/plans/helpdesk.md`](docs/plans/helpdesk.md).
 
 Use [Superpowers](https://github.com/obra/superpowers) when available: brainstorm → write plan → execute (prefer inline executing-plans) → TDD → review → finish branch (no merge/PR/commit unless the user asks).
 
+**Execution checkpoints:** When running a multi-task plan (inline `executing-plans` or subagent-driven), stop after each batch/slice/task, give a short summary of what changed and how it was verified, and **wait for explicit user OK** before starting the next batch. That pause is for the user to **review and (optionally) commit** that slice; the agent does not start the next batch until the user says so. Do not run the whole plan in one continuous pass unless the user explicitly asks to continue without pauses.
+
 Cursor install: `/add-plugin superpowers` .
 
 ## Collaboration

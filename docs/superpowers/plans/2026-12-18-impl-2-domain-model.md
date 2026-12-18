@@ -57,7 +57,7 @@
 - Consumes: existing Pest + `Tests\TestCase`
 - Produces: all Feature tests get `RefreshDatabase`
 
-- [ ] **Step 1: Enable RefreshDatabase for Feature**
+- [x] **Step 1: Enable RefreshDatabase for Feature**
 
 In `tests/Pest.php`, change the Feature extension to:
 
@@ -69,13 +69,13 @@ pest()->extend(TestCase::class)
 
 Keep the `use Illuminate\Foundation\Testing\RefreshDatabase;` import.
 
-- [ ] **Step 2: Run existing Feature tests**
+- [x] **Step 2: Run existing Feature tests**
 
 **Running:** `make test` — confirm Example Feature still passes with RefreshDatabase.
 
 Expected: PASS (or fix ExampleTest if it assumed no DB).
 
-- [ ] **Step 3: User may commit**
+- [x] **Step 3: User may commit**
 
 User decides whether/when to commit. Agent does not run git.
 
@@ -94,7 +94,7 @@ User decides whether/when to commit. Agent does not run git.
 - Consumes: existing `users` table
 - Produces: `App\Enums\Role` cases `Agent`, `Admin` (string values `agent`, `admin`); `User::$casts['role']`; factory states `agent()` / `admin()`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `tests/Feature/Domain/StaffUserTest.php`:
 
@@ -117,13 +117,13 @@ it('can create an admin user', function () {
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 **Running:** `make artisan cmd="test --filter=StaffUserTest"` (or `make test` filtered equivalently).
 
 Expected: FAIL (missing enum / factory states / column).
 
-- [ ] **Step 3: Add enum**
+- [x] **Step 3: Add enum**
 
 ```php
 <?php
@@ -137,7 +137,7 @@ enum Role: string
 }
 ```
 
-- [ ] **Step 4: Migration add `role` to users**
+- [x] **Step 4: Migration add `role` to users**
 
 ```php
 Schema::table('users', function (Blueprint $table) {
@@ -149,13 +149,13 @@ Down: drop column `role`.
 
 **Running:** `make artisan cmd="migrate"`
 
-- [ ] **Step 5: Update User model**
+- [x] **Step 5: Update User model**
 
 - Add `role` to `#[Fillable]` (or fillable list).
 - In `casts()`: `'role' => Role::class`.
 - Add `companies(): BelongsToMany` stub only if Company already exists; otherwise add in Task 3.
 
-- [ ] **Step 6: Update UserFactory**
+- [x] **Step 6: Update UserFactory**
 
 ```php
 'role' => Role::Agent,
@@ -172,11 +172,11 @@ public function admin(): static
 }
 ```
 
-- [ ] **Step 7: Run tests — expect PASS**
+- [x] **Step 7: Run tests — expect PASS**
 
 **Running:** `make artisan cmd="test --filter=StaffUserTest"`
 
-- [ ] **Step 8: User may commit**
+- [x] **Step 8: User may commit**
 
 ---
 
@@ -194,7 +194,7 @@ public function admin(): static
 - Consumes: `User`
 - Produces: `Company::users(): BelongsToMany`; `User::companies(): BelongsToMany`; pivot table `company_user` with unique (`company_id`, `user_id`)
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```php
 <?php
@@ -213,15 +213,15 @@ it('attaches staff users to a company', function () {
 });
 ```
 
-- [ ] **Step 2: Run — expect FAIL**
+- [x] **Step 2: Run — expect FAIL**
 
-- [ ] **Step 3: Migrations**
+- [x] **Step 3: Migrations**
 
 `companies`: `id`, `name`, timestamps.
 
 `company_user`: `id`, `foreignId('company_id')->constrained()->cascadeOnDelete()`, `foreignId('user_id')->constrained()->cascadeOnDelete()`, timestamps optional; **unique** `['company_id', 'user_id']`.
 
-- [ ] **Step 4: Company model + factory**
+- [x] **Step 4: Company model + factory**
 
 ```php
 // Company
@@ -240,7 +240,7 @@ class Company extends Model
 
 Factory: `'name' => fake()->company()`.
 
-- [ ] **Step 5: User::companies()**
+- [x] **Step 5: User::companies()**
 
 ```php
 public function companies(): BelongsToMany
@@ -249,11 +249,11 @@ public function companies(): BelongsToMany
 }
 ```
 
-- [ ] **Step 6: Migrate + run tests — PASS**
+- [x] **Step 6: Migrate + run tests — PASS**
 
 **Running:** `make artisan cmd="migrate"` then `make artisan cmd="test --filter=CompanyTest"`
 
-- [ ] **Step 7: User may commit**
+- [x] **Step 7: User may commit**
 
 ---
 
@@ -270,7 +270,7 @@ public function companies(): BelongsToMany
 - Consumes: `Company` (optional FK)
 - Produces: `Customer` extends `Authenticatable`; `company_id` nullable; **no** auth guard registration yet (Impl 3)
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```php
 <?php
@@ -288,21 +288,21 @@ it('can belong to a company optionally', function () {
 });
 ```
 
-- [ ] **Step 2: Run — expect FAIL**
+- [x] **Step 2: Run — expect FAIL**
 
-- [ ] **Step 3: Migration `customers`**
+- [x] **Step 3: Migration `customers`**
 
 `id`, `company_id` nullable constrained nullOnDelete, `name`, `email` unique, `email_verified_at` nullable, `password`, `remember_token`, timestamps.
 
-- [ ] **Step 4: Customer model**
+- [x] **Step 4: Customer model**
 
 Mirror `User` structure: `Authenticatable`, `HasFactory`, `Notifiable`, `#[Fillable]`, `#[Hidden]`, password hashed cast, `company(): BelongsTo`.
 
 Do **not** edit `config/auth.php` in this task.
 
-- [ ] **Step 5: Factory + tests PASS**
+- [x] **Step 5: Factory + tests PASS**
 
-- [ ] **Step 6: User may commit**
+- [x] **Step 6: User may commit**
 
 ---
 
@@ -326,7 +326,7 @@ Do **not** edit `config/auth.php` in this task.
   - `Ticket::scopeOpen`, `scopeClosed`, `scopeVisibleTo(Builder, User $staff): void`
   - `Model::preventLazyLoading()` when `app()->environment(['local', 'testing'])`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 `TicketTest.php`:
 
@@ -393,9 +393,9 @@ it('lets agent see own company tickets and company-less tickets', function () {
 });
 ```
 
-- [ ] **Step 2: Run — expect FAIL**
+- [x] **Step 2: Run — expect FAIL**
 
-- [ ] **Step 3: Enums**
+- [x] **Step 3: Enums**
 
 ```php
 enum TicketStatus: string
@@ -415,7 +415,7 @@ enum TicketPriority: string
 }
 ```
 
-- [ ] **Step 4: Migration `tickets`**
+- [x] **Step 4: Migration `tickets`**
 
 Columns:
 
@@ -430,7 +430,7 @@ Columns:
 - `string('tracking_token')->unique()`
 - timestamps
 
-- [ ] **Step 5: Ticket model**
+- [x] **Step 5: Ticket model**
 
 Relations: `company()`, `customer()`, `assignee()` (BelongsTo User), later `messages()`, `attachments()`, `events()`.
 
@@ -469,11 +469,11 @@ public function scopeVisibleTo(Builder $query, User $staff): void
 }
 ```
 
-- [ ] **Step 6: TicketFactory**
+- [x] **Step 6: TicketFactory**
 
 Defaults: status Open, priority Medium, fake subject/name/email, `tracking_token` => `Str::uuid()->toString()`, optional `forCompany` / `companyLess` states.
 
-- [ ] **Step 7: preventLazyLoading**
+- [x] **Step 7: preventLazyLoading**
 
 In `AppServiceProvider::boot()`:
 
@@ -483,9 +483,9 @@ Model::preventLazyLoading(! $this->app->isProduction());
 
 (Spec: local + testing — `! isProduction()` covers both; do not enable in production.)
 
-- [ ] **Step 8: Migrate + tests PASS**
+- [x] **Step 8: Migrate + tests PASS**
 
-- [ ] **Step 9: User may commit**
+- [x] **Step 9: User may commit**
 
 ---
 
@@ -502,7 +502,7 @@ Model::preventLazyLoading(! $this->app->isProduction());
 - Consumes: `Ticket`, `Customer`, `User`
 - Produces: `Message` with `ticket_id`, nullable `customer_id`, nullable `user_id`, `body`, `is_internal` bool default false
 
-- [ ] **Step 1: Failing test**
+- [x] **Step 1: Failing test**
 
 ```php
 <?php
@@ -539,11 +539,11 @@ it('belongs to a ticket and optional customer or staff author', function () {
 });
 ```
 
-- [ ] **Step 2: Migration + model + factory + PASS**
+- [x] **Step 2: Migration + model + factory + PASS**
 
 Migration columns as above; FKs nullOnDelete where nullable authors.
 
-- [ ] **Step 3: User may commit**
+- [x] **Step 3: User may commit**
 
 ---
 
@@ -560,7 +560,7 @@ Migration columns as above; FKs nullOnDelete where nullable authors.
 - Consumes: `Ticket`, `Message`
 - Produces: Attachment metadata only (`disk`, `path`, `original_name`, `mime`, `size`); no Storage fake upload required
 
-- [ ] **Step 1: Failing test**
+- [x] **Step 1: Failing test**
 
 ```php
 <?php
@@ -583,11 +583,11 @@ it('belongs to a ticket', function () {
 });
 ```
 
-- [ ] **Step 2: Migration**
+- [x] **Step 2: Migration**
 
 `ticket_id` constrained cascadeOnDelete; `message_id` nullable constrained nullOnDelete; string columns for disk/path/original_name/mime; unsignedBigInteger `size`.
 
-- [ ] **Step 3: Model, factory, PASS, user may commit**
+- [x] **Step 3: Model, factory, PASS, user may commit**
 
 ---
 
@@ -603,7 +603,7 @@ it('belongs to a ticket', function () {
 - Consumes: `Ticket`, `User`
 - Produces: table + model only; **no** Action writes events
 
-- [ ] **Step 1: Failing test — can persist a row manually**
+- [x] **Step 1: Failing test — can persist a row manually**
 
 ```php
 <?php
@@ -628,9 +628,9 @@ it('stores ticket event rows', function () {
 });
 ```
 
-- [ ] **Step 2: Migration + model (`payload` cast array) + PASS**
+- [x] **Step 2: Migration + model (`payload` cast array) + PASS**
 
-- [ ] **Step 3: User may commit**
+- [x] **Step 3: User may commit**
 
 ---
 
@@ -659,7 +659,7 @@ Allow-list:
 | resolved | closed, in_progress |
 | closed | open |
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```php
 <?php
@@ -701,9 +701,9 @@ it('does not write ticket events yet', function () {
 });
 ```
 
-- [ ] **Step 2: Run — expect FAIL**
+- [x] **Step 2: Run — expect FAIL**
 
-- [ ] **Step 3: Exception class**
+- [x] **Step 3: Exception class**
 
 ```php
 <?php
@@ -722,7 +722,7 @@ class InvalidTicketStatusTransition extends RuntimeException
 }
 ```
 
-- [ ] **Step 4: Action implementation**
+- [x] **Step 4: Action implementation**
 
 ```php
 <?php
@@ -765,9 +765,9 @@ class TransitionTicketStatus
 
 Note: if PHP disallows enum in const keys in this version, build the map in a private method returning `array<string, list<string>>` instead.
 
-- [ ] **Step 5: Tests PASS**
+- [x] **Step 5: Tests PASS**
 
-- [ ] **Step 6: User may commit**
+- [x] **Step 6: User may commit**
 
 ---
 
@@ -780,7 +780,7 @@ Note: if PHP disallows enum in const keys in this version, build the map in a pr
 - Consumes: all factories
 - Produces: one company, admin, agent attached to company, customer (with and/or without company), sample tickets (company + company-less), a couple of messages
 
-- [ ] **Step 1: Replace default seeder**
+- [x] **Step 1: Replace default seeder**
 
 Seed deterministic emails for README later, e.g.:
 
@@ -791,7 +791,7 @@ Seed deterministic emails for README later, e.g.:
 
 Create ≥1 ticket with `company_id` set and ≥1 with `company_id` null; add messages from customer and agent.
 
-- [ ] **Step 2: Run seeder**
+- [x] **Step 2: Run seeder**
 
 **Running:** ask user before destructive refresh. Preferred:
 
@@ -801,13 +801,13 @@ make artisan cmd="migrate:fresh --seed"
 
 only after user OK. Otherwise `db:seed` on empty domain tables.
 
-- [ ] **Step 3: Full test suite green**
+- [x] **Step 3: Full test suite green**
 
 **Running:** `make test`
 
 Expected: all PASS.
 
-- [ ] **Step 4: User may commit**
+- [x] **Step 4: User may commit**
 
 ---
 
@@ -821,7 +821,7 @@ Expected: all PASS.
 - Consumes: this plan + approved design decisions
 - Produces: helpdesk.md reflects customers≠users, nullable company on tickets, visibility rules, slices 2a–2e, Status Action in Impl 2
 
-- [ ] **Step 1: Update `helpdesk.md` § B.2**
+- [x] **Step 1: Update `helpdesk.md` § B.2**
 
 Replace bullets with something equivalent to:
 
@@ -838,9 +838,9 @@ Replace bullets with something equivalent to:
 
 Adjust § B.3 to note dual guards / Policies next; roles already on staff users.
 
-- [ ] **Step 2: Set design spec status to `approved`**
+- [x] **Step 2: Set design spec status to `approved`**
 
-- [ ] **Step 3: User may commit**
+- [x] **Step 3: User may commit**
 
 ---
 
