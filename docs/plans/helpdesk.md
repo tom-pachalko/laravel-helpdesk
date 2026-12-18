@@ -223,17 +223,18 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Logs: `stack` / `daily` (+ `stderr` in container)
 
 ### 2. Domain model
-- `companies`, `company_user`, `tickets`, `messages`, `attachments`, `ticket_events`
-- Enums: status, priority, role
-- Query scopes + eager load on lists/threads; `preventLazyLoading` in `local` + `testing` (see § E)
-- Factories + seeder (one company, agents, sample tickets)
-- Prefer small slices (2a–2e) over one giant domain step
+- Separate identities: `customers` (portal) vs staff `users` (`agent` | `admin`)
+- `companies`, `company_user`; tickets with nullable `company_id` (company-less visible to all agents; admin sees all)
+- `tickets`, `messages`, `attachments`, `ticket_events` (schema; writers in Impl 7)
+- Enums: status, priority, staff role; Status Transition Action + reopen (`closed` → `open`)
+- Query scopes + eager load; `preventLazyLoading` in local/testing (see § E)
+- Factories + demo seeder
+- Slices 2a–2e — plan: [`docs/superpowers/plans/2026-12-18-impl-2-domain-model.md`](../superpowers/plans/2026-12-18-impl-2-domain-model.md)
 
 ### 3. Auth and roles
-- Customer portal auth (Fortify or light Breeze)
-- Filament panel auth
-- Roles: `customer` / `agent` / `admin`; `company_id` scope
-- Policies for tickets/attachments
+- Dual guards: customer portal auth vs Filament staff auth (separate models)
+- Staff roles already on `users` (`agent` | `admin`); Policies for tickets/attachments + company visibility
+- Fortify or light Breeze for customers; Filament panel auth for staff
 
 ### 4. Guest portal
 - Livewire submit form (+ validation, **rate limit**)
