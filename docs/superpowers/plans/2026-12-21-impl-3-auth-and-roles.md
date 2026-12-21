@@ -328,7 +328,7 @@ Summarize Slice 3b changes and verification output. Wait for user OK before Task
   - `LoginCustomerRequest::authenticate(): void` (5 attempts / 60s `RateLimiter` keyed on `Str::transliterate(Str::lower($email)).'|'.$ip`, fires `Illuminate\Auth\Events\Lockout`)
   - Layout `layouts.customer-auth` with CI-safe `@vite` guard
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerAuthenticationTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerAuthenticationTest.php`**
 
 ```php
 <?php
@@ -385,12 +385,12 @@ it('rejects invalid credentials and throttles after five failed attempts case-in
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerAuthenticationTest"`  
 Expected: FAIL (`404` on `/login` and `/portal`).
 
-- [ ] **Step 3: Implement login request, session controller, redirects, Blade views, and routes**
+- [x] **Step 3: Implement login request, session controller, redirects, Blade views, and routes**
 
 - In `bootstrap/app.php` `withMiddleware`: configure `$middleware->redirectGuestsTo(fn (): string => route('login'))` and `$middleware->redirectUsersTo(fn (): string => route('portal.home'))`.
 - In `app/Http/Requests/CustomerAuth/LoginCustomerRequest.php`: normalize `email` to lowercase in `prepareForValidation()`, validate `email` (`required|string|email`) and `password` (`required|string`); implement `authenticate(): void` calling `ensureIsNotRateLimited()`, `Auth::guard('customer')->attempt($this->only('email', 'password'), $this->boolean('remember'))`, `RateLimiter::hit($this->throttleKey())` on failure with `ValidationException::withMessages(['email' => trans('auth.failed')])`, and `RateLimiter::clear($this->throttleKey())` on success.
@@ -399,12 +399,12 @@ Expected: FAIL (`404` on `/login` and `/portal`).
 - In `resources/views/welcome.blade.php`: change `@auth` to `@auth('customer')` and `url('/dashboard')` to `route('portal.home')` (`Customer Portal`).
 - Wire `routes/customer_auth.php` and require it from `routes/web.php`.
 
-- [ ] **Step 4: Run tests and QA**
+- [x] **Step 4: Run tests and QA**
 
 Run: `make artisan cmd="test --filter=CustomerAuthenticationTest" && make qa`  
 Expected: PASS (3 tests passing, Pint/PHPStan/PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 3c changes and verification output. Wait for user OK before Task 4.
 
