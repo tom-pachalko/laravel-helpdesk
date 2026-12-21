@@ -186,7 +186,7 @@ Summarize Slice 3a changes and verification output. Wait for user OK before Task
     - `download(User|Customer $actor, Attachment $attachment): bool`
   - Gate `'manage-staff'` (`User|Customer $actor => bool`, true only for `User` with `Role::Admin`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Auth/AuthorizationPoliciesTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Auth/AuthorizationPoliciesTest.php`**
 
 ```php
 <?php
@@ -282,24 +282,24 @@ it('restricts verified customer to own tickets, hides internal messages/attachme
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=AuthorizationPoliciesTest"`  
 Expected: FAIL (Policies and `manage-staff` Gate do not exist yet, so `$admin->can(...)` returns `false`).
 
-- [ ] **Step 3: Implement `TicketPolicy`, `MessagePolicy`, `AttachmentPolicy`, and `manage-staff` Gate**
+- [x] **Step 3: Implement `TicketPolicy`, `MessagePolicy`, `AttachmentPolicy`, and `manage-staff` Gate**
 
 - In `app/Policies/TicketPolicy.php`: implement the exact table from Spec § 4. For `Role::Agent` company checks, use `$actor->relationLoaded('companies') ? $actor->companies->contains('id', $ticket->company_id) : $actor->companies()->whereKey($ticket->company_id)->exists()`.
 - In `app/Policies/MessagePolicy.php`: inject `TicketPolicy`, call `$message->loadMissing('ticket')`, require `$this->ticketPolicy->view($actor, $message->ticket)`, and reject `$actor instanceof Customer && $message->is_internal`.
 - In `app/Policies/AttachmentPolicy.php`: inject `TicketPolicy`, call `$attachment->loadMissing(['ticket', 'message'])`, require `$this->ticketPolicy->view($actor, $attachment->ticket)`, reject `$actor instanceof Customer && $attachment->message?->is_internal === true`, and have `download()` delegate to `view()`.
 - In `app/Providers/AppServiceProvider.php` `boot()`: register `Gate::define('manage-staff', fn (User|Customer $actor): bool => $actor instanceof User && $actor->role === Role::Admin);`.
 
-- [ ] **Step 4: Run tests and QA**
+- [x] **Step 4: Run tests and QA**
 
 Run: `make artisan cmd="test --filter=AuthorizationPoliciesTest" && make qa`  
 Expected: PASS (all policy/gate assertions pass without `LazyLoadingViolationException`; Pint/PHPStan/PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 3b changes and verification output. Wait for user OK before Task 3.
 
