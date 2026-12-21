@@ -20,7 +20,7 @@
             <div class="bg-white shadow-sm ring-1 ring-slate-200 rounded-lg p-6 sm:p-8">
                 @if (session('status'))
                     <div class="mb-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800 border border-emerald-200">
-                        {{ session('status') }}
+                        {{ session('status') === 'verification-link-sent' ? 'A new verification link has been sent to your email address.' : session('status') }}
                     </div>
                 @endif
 

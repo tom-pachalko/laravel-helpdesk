@@ -430,7 +430,7 @@ Summarize Slice 3c changes and verification output. Wait for user OK before Task
   - `POST /email/verification-notification` (`verification.send`, `['auth:customer', 'throttle:6,1']`)
   - `/portal` (`portal.home`) updated to middleware `['auth:customer', 'verified']`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerRegistrationAndVerificationTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerRegistrationAndVerificationTest.php`**
 
 ```php
 <?php
@@ -497,12 +497,12 @@ it('verifies email via valid signed link, resends notification, and forbids cros
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerRegistrationAndVerificationTest"`  
 Expected: FAIL (`404` on `/register` and missing `verification.*` routes).
 
-- [ ] **Step 3: Implement registration request/controller, email verification controller, views, and `verified` middleware on `/portal`**
+- [x] **Step 3: Implement registration request/controller, email verification controller, views, and `verified` middleware on `/portal`**
 
 - In `app/Http/Requests/CustomerAuth/RegisterCustomerRequest.php`: normalize `email` via `prepareForValidation()` (`Str::lower`), validate `name` (`required|string|max:255`), `email` (`required|string|email|max:255|unique:customers,email`), `password` (`['required', 'confirmed', Password::defaults()]`).
 - In `app/Http/Controllers/CustomerAuth/RegisteredCustomerController.php`: `create(): View`; `store(RegisterCustomerRequest $request): RedirectResponse` creating `Customer`, firing `event(new Registered($customer))`, calling `Auth::guard('customer')->login($customer)`, and redirecting to `route('verification.notice', absolute: false)`.
@@ -513,12 +513,12 @@ Expected: FAIL (`404` on `/register` and missing `verification.*` routes).
 - Create `resources/views/customer-auth/register.blade.php` and `resources/views/customer-auth/verify-email.blade.php` (also add `Register` link on `login.blade.php`).
 - In `routes/customer_auth.php`: register `register`, `verification.notice`, `verification.verify`, `verification.send`, and add `'verified'` to `/portal` middleware (`['auth:customer', 'verified']`).
 
-- [ ] **Step 4: Run tests and QA**
+- [x] **Step 4: Run tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all existing + new registration/verification tests green; Pint/PHPStan/PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 3d changes and verification output. Wait for user OK before Task 5.
 
