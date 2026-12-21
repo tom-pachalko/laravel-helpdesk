@@ -85,7 +85,7 @@
   - Password broker `'customers'` backed by provider `'customers'` and table `'customer_password_reset_tokens'` (`expire: 60`, `throttle: 60`)
   - `App\Models\Customer implements Illuminate\Contracts\Auth\MustVerifyEmail`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Auth/DualGuardConfigTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Auth/DualGuardConfigTest.php`**
 
 ```php
 <?php
@@ -136,23 +136,23 @@ it('stores customer reset tokens in customer_password_reset_tokens even when a s
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=DualGuardConfigTest"`  
 Expected: FAIL (`Auth guard [customer] is not defined` / missing interface & table).
 
-- [ ] **Step 3: Add `customer_password_reset_tokens` migration, update `config/auth.php`, and implement `MustVerifyEmail` on `Customer`**
+- [x] **Step 3: Add `customer_password_reset_tokens` migration, update `config/auth.php`, and implement `MustVerifyEmail` on `Customer`**
 
 - In `database/migrations/2026_12_21_120000_create_customer_password_reset_tokens_table.php`, create `customer_password_reset_tokens` with `$table->string('email')->primary()`, `$table->string('token')`, `$table->timestamp('created_at')->nullable()`.
 - In `config/auth.php`, add `'customer' => ['driver' => 'session', 'provider' => 'customers']` to `guards`, `'customers' => ['driver' => 'eloquent', 'model' => Customer::class]` to `providers`, and `'customers' => ['provider' => 'customers', 'table' => 'customer_password_reset_tokens', 'expire' => 60, 'throttle' => 60]` to `passwords`.
 - In `app/Models/Customer.php`, add `implements MustVerifyEmail` (`Illuminate\Contracts\Auth\MustVerifyEmail`).
 
-- [ ] **Step 4: Run migration, test, and QA**
+- [x] **Step 4: Run migration, test, and QA**
 
 Run: `make artisan cmd="migrate" && make artisan cmd="test --filter=DualGuardConfigTest" && make qa`  
 Expected: PASS (3 tests passing, Pint/PHPStan/PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 3a changes and verification output. Wait for user OK before Task 2.
 
