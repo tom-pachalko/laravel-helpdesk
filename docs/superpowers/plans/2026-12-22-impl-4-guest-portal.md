@@ -444,7 +444,7 @@ Summarize Slice 4c changes and verification output. Wait for user OK before Task
   - `GET /tickets/track` named `tickets.track.lookup` rendering `guest.track-lookup` (`<livewire:guest.track-ticket-lookup-form />`)
   - `App\Livewire\Guest\TrackTicketLookupForm` (`$requesterEmail`, `$trackingToken`, `lookup(): void`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Guest/TrackTicketLookupTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Guest/TrackTicketLookupTest.php`**
 
 ```php
 <?php
@@ -523,12 +523,12 @@ it('returns an identical generic error for email or token mismatches and throttl
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=TrackTicketLookupTest"`  
 Expected: FAIL (`404` on `/tickets/track` and missing `TrackTicketLookupForm`).
 
-- [ ] **Step 3: Implement `TrackTicketLookupForm`, views, route, and `docs/plans/helpdesk.md` sync**
+- [x] **Step 3: Implement `TrackTicketLookupForm`, views, route, and `docs/plans/helpdesk.md` sync**
 
 - Create `app/Livewire/Guest/TrackTicketLookupForm.php` extending `Livewire\Component`:
   - Public properties: `string $requesterEmail = ''`, `string $trackingToken = ''`.
@@ -549,11 +549,11 @@ Expected: FAIL (`404` on `/tickets/track` and missing `TrackTicketLookupForm`).
   - Update § B.4 with the Impl 4 deliverables (Livewire 4 submit + lookup forms with IP `RateLimiter`, `CreateGuestTicket` Action with `customer_id = null`, signed read-only `/tickets/track/{trackingToken}` view) and link to `docs/superpowers/plans/2026-12-22-impl-4-guest-portal.md`.
   - Update § B.5 linking rule to document that claiming a guest ticket to a customer account requires a verified `Customer` with matching email **plus** possession of `tracking_token` (rotating `tracking_token` on claim).
 
-- [ ] **Step 4: Run full test suite and QA gate**
+- [x] **Step 4: Run full test suite and QA gate**
 
 Run: `make test && make qa`  
 Expected: PASS (full Pest suite green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Final checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Final checkpoint — stop for user review and optional commit**
 
 Summarize Slice 4d and overall Impl 4 completion (including final review findings and manual browser check notes). Wait for user OK.

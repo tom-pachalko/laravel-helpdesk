@@ -88,7 +88,8 @@ it('throttles after five created guest tickets per minute from the same IP and r
         ->set('subject', 'Issue 6')
         ->set('body', 'Details')
         ->call('submit')
-        ->assertHasErrors(['requesterEmail']);
+        ->assertHasErrors(['requesterEmail'])
+        ->assertSee('Too many ticket submissions.');
 
     expect(Ticket::query()->count())->toBe(5);
 

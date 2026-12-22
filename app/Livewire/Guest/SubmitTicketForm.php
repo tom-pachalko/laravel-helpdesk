@@ -3,6 +3,7 @@
 namespace App\Livewire\Guest;
 
 use App\Actions\Tickets\CreateGuestTicket;
+use App\Support\EmailAddress;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -47,13 +48,15 @@ class SubmitTicketForm extends Component
         if (RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             $seconds = RateLimiter::availableIn($this->throttleKey());
 
-            $this->addError('requesterEmail', trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => (int) ceil($seconds / 60),
-            ]));
+            $this->addError('requesterEmail', "Too many ticket submissions. Please try again in {$seconds} seconds.");
 
             return;
         }
+
+        $this->requesterName = trim($this->requesterName);
+        $this->requesterEmail = EmailAddress::normalize($this->requesterEmail);
+        $this->subject = trim($this->subject);
+        $this->body = trim($this->body);
 
         /** @var array{requesterName: string, requesterEmail: string, subject: string, body: string} $validated */
         $validated = $this->validate();
