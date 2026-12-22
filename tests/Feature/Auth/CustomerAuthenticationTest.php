@@ -58,4 +58,13 @@ it('rejects invalid credentials and throttles after five failed attempts case-in
 
     Event::assertDispatched(Lockout::class);
     $this->assertGuest('customer');
+
+    $this->travel(61)->seconds();
+
+    $this->post('/login', [
+        'email' => 'Locked@Example.com',
+        'password' => 'correct-password',
+    ])->assertRedirect(route('portal.home'));
+
+    $this->assertAuthenticated('customer');
 });

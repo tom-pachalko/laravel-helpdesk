@@ -544,7 +544,7 @@ Summarize Slice 3d changes and verification output. Wait for user OK before Task
   - `GET /forgot-password` (`password.request`), `POST /forgot-password` (`password.email`) under `guest:customer`
   - `GET /reset-password/{token}` (`password.reset`), `POST /reset-password` (`password.store`) under `guest:customer`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerPasswordResetTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Auth/CustomerPasswordResetTest.php`**
 
 ```php
 <?php
@@ -597,12 +597,12 @@ it('sends a password reset link and resets only the customer password when a sta
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerPasswordResetTest"`  
 Expected: FAIL (`404` on `/forgot-password`).
 
-- [ ] **Step 3: Implement forgot/reset requests, controllers, views, routes, and sync `docs/plans/helpdesk.md`**
+- [x] **Step 3: Implement forgot/reset requests, controllers, views, routes, and sync `docs/plans/helpdesk.md`**
 
 - Create `ForgotPasswordCustomerRequest` (`email`: normalized lowercase, `required|string|email`) and `ResetPasswordCustomerRequest` (`token`: `required|string`, `email`: normalized lowercase, `required|string|email`, `password`: `['required', 'confirmed', Password::defaults()]`).
 - In `PasswordResetLinkController`: `create(): View`; `store(ForgotPasswordCustomerRequest $request): RedirectResponse` calling `Password::broker('customers')->sendResetLink($request->only('email'))` and returning `back()->with('status', __($status))` on `Password::RESET_LINK_SENT` or `back()->withInput($request->only('email'))->withErrors(['email' => __($status)])`.
@@ -610,11 +610,11 @@ Expected: FAIL (`404` on `/forgot-password`).
 - Create `forgot-password.blade.php`, `reset-password.blade.php`, add "Forgot your password?" link to `login.blade.php`, and wire routes in `routes/customer_auth.php`.
 - Update `docs/plans/helpdesk.md` § B.3 to record slices `3a–3e`, Breeze-lite customer auth (`MustVerifyEmail` + `customers` password broker), `TicketPolicy` / `MessagePolicy` / `AttachmentPolicy` + `manage-staff` Gate, and Filament UI deferred to Impl 6, linking to this plan.
 
-- [ ] **Step 4: Run full test suite and QA gate**
+- [x] **Step 4: Run full test suite and QA gate**
 
 Run: `make test && make qa`  
 Expected: PASS (full Pest suite green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Final checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Final checkpoint — stop for user review and optional commit**
 
 Summarize Slice 3e and overall Impl 3 completion, including manual verification notes (`http://laravel-helpdesk.localhost/register` + Mailpit `http://localhost:8025`). Wait for user OK.

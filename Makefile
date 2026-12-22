@@ -51,7 +51,7 @@ xdebug-status: ## Show xdebug.mode inside the php container
 	@$(PHP) php -r 'echo "xdebug.mode=" . ini_get("xdebug.mode") . PHP_EOL;'
 
 frontend: ## Install JS deps and run production build
-	$(NODE) ci
+	@if [ -f package-lock.json ]; then $(NODE) ci; else $(NODE) install; fi
 	$(NODE) run build
 
 npm-dev: ## Run Vite dev server (foreground)

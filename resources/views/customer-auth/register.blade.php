@@ -15,7 +15,7 @@
                 id="name"
                 type="text"
                 name="name"
-                value="{{ old('name') }}"
+                value="{{ is_string(old('name')) ? old('name') : '' }}"
                 required
                 autofocus
                 autocomplete="name"
@@ -32,7 +32,7 @@
                 id="email"
                 type="email"
                 name="email"
-                value="{{ old('email') }}"
+                value="{{ is_string(old('email')) ? old('email') : '' }}"
                 required
                 autocomplete="username"
                 class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"

@@ -88,3 +88,35 @@ it('verifies email via valid signed link, resends notification, and forbids cros
         ->get('/verify-email')
         ->assertRedirect(route('portal.home'));
 });
+
+it('rejects tampered verification signatures and throttles repeated registration submissions', function () {
+    $customer = Customer::factory()->unverified()->create();
+
+    $validUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(30),
+        ['id' => $customer->id, 'hash' => sha1($customer->getEmailForVerification())]
+    );
+
+    $this->actingAs($customer, 'customer')
+        ->get($validUrl.'tampered')
+        ->assertForbidden();
+
+    expect($customer->fresh()->hasVerifiedEmail())->toBeFalse();
+
+    foreach (range(1, 6) as $attempt) {
+        $this->post('/register', [
+            'name' => "User {$attempt}",
+            'email' => 'not-an-email',
+            'password' => 'short',
+            'password_confirmation' => 'short',
+        ]);
+    }
+
+    $this->post('/register', [
+        'name' => 'User 7',
+        'email' => 'not-an-email',
+        'password' => 'short',
+        'password_confirmation' => 'short',
+    ])->assertTooManyRequests();
+});

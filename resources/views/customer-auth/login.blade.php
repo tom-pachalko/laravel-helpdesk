@@ -15,7 +15,7 @@
                 id="email"
                 type="email"
                 name="email"
-                value="{{ old('email') }}"
+                value="{{ is_string(old('email')) ? old('email') : '' }}"
                 required
                 autofocus
                 autocomplete="username"
