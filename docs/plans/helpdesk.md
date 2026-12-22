@@ -232,9 +232,10 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Slices 2a–2e — plan: [`docs/superpowers/plans/2026-12-18-impl-2-domain-model.md`](../superpowers/plans/2026-12-18-impl-2-domain-model.md)
 
 ### 3. Auth and roles
-- Dual guards: customer portal auth vs Filament staff auth (separate models)
-- Staff roles already on `users` (`agent` | `admin`); Policies for tickets/attachments + company visibility
-- Fortify or light Breeze for customers; Filament panel auth for staff
+- Dual guards: `web` (default, staff `users`) vs `customer` (`customers`), plus dedicated `customers` password broker (`customer_password_reset_tokens`)
+- Staff roles on `users` (`agent` | `admin`) + `manage-staff` Gate (`admin` only); lazy-loading-safe `TicketPolicy`, `MessagePolicy`, and `AttachmentPolicy`
+- Breeze-lite customer auth (thin HTTP controllers + Form Requests + Tailwind v4 Blade): register, login (`RateLimiter`), logout, `MustVerifyEmail`, password reset, and verified `/portal` placeholder; Filament staff panel auth UI lands in Impl 6
+- Slices 3a–3e — plan: [`docs/superpowers/plans/2026-12-21-impl-3-auth-and-roles.md`](../superpowers/plans/2026-12-21-impl-3-auth-and-roles.md)
 
 ### 4. Guest portal
 - Livewire submit form (+ validation, **rate limit**)
