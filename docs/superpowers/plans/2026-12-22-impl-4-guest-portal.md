@@ -69,12 +69,12 @@
   - `TicketStatus::label(): string` (`Open`, `In Progress`, `Waiting on Customer`, `Resolved`, `Closed`)
   - `CreateGuestTicket::execute(string $requesterName, string $requesterEmail, string $subject, string $body): Ticket`
 
-- [ ] **Step 1: Install `livewire/livewire:^4.0` via Composer**
+- [x] **Step 1: Install `livewire/livewire:^4.0` via Composer**
 
 Run: `make composer cmd="require livewire/livewire:^4.0"`  
 Expected: `livewire/livewire` v4.x installed cleanly with exit code 0.
 
-- [ ] **Step 2: Write the failing test in `tests/Feature/Guest/CreateGuestTicketTest.php`**
+- [x] **Step 2: Write the failing test in `tests/Feature/Guest/CreateGuestTicketTest.php`**
 
 ```php
 <?php
@@ -130,22 +130,22 @@ it('never auto-links a guest ticket to an existing verified customer with the sa
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CreateGuestTicketTest"`  
 Expected: FAIL (`Target class [App\Actions\Tickets\CreateGuestTicket] does not exist`).
 
-- [ ] **Step 4: Implement `TicketStatus::label()` and `CreateGuestTicket`**
+- [x] **Step 4: Implement `TicketStatus::label()` and `CreateGuestTicket`**
 
 - In `app/Enums/TicketStatus.php`: add `public function label(): string` returning `'Open'`, `'In Progress'`, `'Waiting on Customer'`, `'Resolved'`, `'Closed'` via `match ($this)`.
 - In `app/Actions/Tickets/CreateGuestTicket.php`: wrap creation of `Ticket` (`company_id: null`, `customer_id: null`, `assignee_id: null`, `subject: trim($subject)`, `status: TicketStatus::Open`, `priority: TicketPriority::Medium`, `requester_name: trim($requesterName)`, `requester_email: Str::lower(trim($requesterEmail))`, `tracking_token: (string) Str::uuid()`) and initial `Message` (`ticket_id: $ticket->id`, `customer_id: null`, `user_id: null`, `body: trim($body)`, `is_internal: false`) in `DB::transaction(...)` and return `$ticket`.
 
-- [ ] **Step 5: Run full tests and QA**
+- [x] **Step 5: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 6: Checkpoint — stop for user review and optional commit**
+- [x] **Step 6: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 4a changes and verification output. Wait for user OK before Task 2.
 

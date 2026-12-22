@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\CustomerAuth;
 
+use App\Http\Requests\Concerns\NormalizesEmailInput;
+use App\Support\EmailAddress;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -11,20 +13,11 @@ use Illuminate\Validation\ValidationException;
 
 class LoginCustomerRequest extends FormRequest
 {
+    use NormalizesEmailInput;
+
     public function authorize(): bool
     {
         return true;
-    }
-
-    protected function prepareForValidation(): void
-    {
-        $email = $this->input('email');
-
-        if (is_string($email)) {
-            $this->merge([
-                'email' => Str::lower($email),
-            ]);
-        }
     }
 
     /**
@@ -79,6 +72,6 @@ class LoginCustomerRequest extends FormRequest
 
     private function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')->toString()).'|'.$this->ip());
+        return Str::transliterate(EmailAddress::normalize($this->string('email')->toString()).'|'.$this->ip());
     }
 }
