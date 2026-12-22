@@ -167,7 +167,7 @@ Summarize Slice 4a changes and verification output. Wait for user OK before Task
   - Route `GET /tickets/track/{trackingToken}` named `tickets.track` with middleware `['signed', 'throttle:30,1']`
   - `GuestTicketTrackingController::show(string $trackingToken): View`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Guest/GuestTicketTrackingViewTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Guest/GuestTicketTrackingViewTest.php`**
 
 ```php
 <?php
@@ -244,12 +244,12 @@ it('renders public messages with eager-loaded authors, hides internal notes, and
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=GuestTicketTrackingViewTest"`  
 Expected: FAIL (`404` instead of `403` / `Route [tickets.track] not defined`).
 
-- [ ] **Step 3: Implement `layouts.guest-portal`, `GuestTicketTrackingController`, `track-show.blade.php`, and `tickets.track` route**
+- [x] **Step 3: Implement `layouts.guest-portal`, `GuestTicketTrackingController`, `track-show.blade.php`, and `tickets.track` route**
 
 - Create `resources/views/layouts/guest-portal.blade.php` with CI-safe `@vite` check, top header (`Laravel Helpdesk`, `@if (Route::has('tickets.track.lookup'))` `Track Ticket`, `@auth('customer')` `Customer Portal` `@else` `Log in` + `Register`), and main `@yield('content')` container.
 - Create `app/Http/Controllers/GuestTicketTrackingController.php` with `public function show(string $trackingToken): View`:
@@ -259,12 +259,12 @@ Expected: FAIL (`404` instead of `403` / `Route [tickets.track] not defined`).
 - Create `resources/views/guest/track-show.blade.php` rendering the optional `session('created_tracking_token') === $ticket->tracking_token` confirmation banner, ticket subject, `$ticket->status->label()`, requester name, tracking code, chronological `$messages` (without any reply form), and the read-only CTA card (`Customer Portal` if `@auth('customer')`, otherwise `Log in` / `Register`).
 - In `routes/web.php`: register `Route::get('/tickets/track/{trackingToken}', [GuestTicketTrackingController::class, 'show'])->middleware(['signed', 'throttle:30,1'])->name('tickets.track');`.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green without `LazyLoadingViolationException`; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 4b changes and verification output. Wait for user OK before Task 3.
 
@@ -285,7 +285,7 @@ Summarize Slice 4b changes and verification output. Wait for user OK before Task
   - `GET /` named `home` rendering `guest.home` (`<livewire:guest.submit-ticket-form />`)
   - `App\Livewire\Guest\SubmitTicketForm` (`$requesterName`, `$requesterEmail`, `$subject`, `$body`, `submit(CreateGuestTicket $createGuestTicket): void`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Guest/SubmitGuestTicketTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Guest/SubmitGuestTicketTest.php`**
 
 ```php
 <?php
@@ -396,12 +396,12 @@ it('throttles after five created guest tickets per minute from the same IP and r
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=SubmitGuestTicketTest"`  
 Expected: FAIL (`SubmitTicketForm` class missing / `GET /` still renders default `welcome` view).
 
-- [ ] **Step 3: Implement `SubmitTicketForm`, views, and `GET /` route**
+- [x] **Step 3: Implement `SubmitTicketForm`, views, and `GET /` route**
 
 - Create `app/Livewire/Guest/SubmitTicketForm.php` extending `Livewire\Component`:
   - Public properties: `string $requesterName = ''`, `string $requesterEmail = ''`, `string $subject = ''`, `string $body = ''`.
@@ -417,12 +417,12 @@ Expected: FAIL (`SubmitTicketForm` class missing / `GET /` still renders default
 - Create `resources/views/livewire/guest/submit-ticket-form.blade.php` and `resources/views/guest/home.blade.php` (extending `layouts.guest-portal`, heading `Submit a support ticket`, embedding `<livewire:guest.submit-ticket-form />`).
 - In `routes/web.php`: update `Route::get('/', ...)` to `Route::view('/', 'guest.home')->name('home');`.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests including `ExampleTest` and `CustomerAuthenticationTest` green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 4c changes and verification output. Wait for user OK before Task 4.
 
