@@ -3,7 +3,7 @@
 ## Direction (planning item 1 — done)
 
 - **Product:** helpdesk — public portal (anonymous + logged-in customer) + company agent panel
-- **Stack:** Laravel + **Livewire 3** (portal) + **Filament** (panel) + Fortify/Breeze-lite; **no Jetstream**; **no** Passport / RabbitMQ / Elasticsearch / full REST API in MVP
+- **Stack:** Laravel + **Livewire 4** (portal) + **Filament** (panel) + Fortify/Breeze-lite; **no Jetstream**; **no** Passport / RabbitMQ / Elasticsearch / full REST API in MVP
 - **MVP+:** Redis (cache + queue), rate limiting, signed tracking, Enum workflow, Pest, file logs (`daily` / `stack`)
 - **Phase 2:** 2FA, Socialite, Horizon, Reverb, webhooks, Scout…
 - **Happy path:** guest submits ticket → agent replies in Filament → customer sees reply (mail + tracking/portal)
@@ -238,13 +238,14 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Slices 3a–3e — plan: [`docs/superpowers/plans/2026-12-21-impl-3-auth-and-roles.md`](../superpowers/plans/2026-12-21-impl-3-auth-and-roles.md)
 
 ### 4. Guest portal
-- Livewire submit form (+ validation, **rate limit**)
-- Ticket + **tracking** (signed URL / token)
-- Status/thread view via token
+- Livewire 4 submit form on `/` (`SubmitTicketForm`, native `rules()`, IP `RateLimiter`) + `CreateGuestTicket` Action (`customer_id = null`, `priority = medium`)
+- Cryptographically signed read-only status/thread view (`GET /tickets/track/{trackingToken}`, `is_internal = false` excluded)
+- Livewire 4 *email + tracking code* lookup form (`GET /tickets/track`, `TrackTicketLookupForm`, IP `RateLimiter`) redirecting to signed tracking URL
+- Slices 4a–4d — plan: [`docs/superpowers/plans/2026-12-22-impl-4-guest-portal.md`](../superpowers/plans/2026-12-22-impl-4-guest-portal.md)
 
 ### 5. Customer portal
-- Livewire: own tickets, thread, reply
-- Link tickets to account by simple documented rule (e.g. email)
+- Livewire 4: own tickets, thread, reply
+- Claim guest tickets to account safely: requires a logged-in verified `Customer` with matching email **plus** possession of `tracking_token` (rotating `tracking_token` on claim; never auto-linking unauthenticated guest submissions)
 
 ### 6. Company panel (Filament)
 - Queue resource: filters, assignment, status/priority via workflow Action
@@ -290,7 +291,7 @@ RabbitMQ, Elasticsearch, Passport (OAuth2 server), Cashier, Octane, Inertia alon
 
 | Layer | Choice |
 |-------|--------|
-| Portal UI | Livewire 3 + Blade + Tailwind |
+| Portal UI | Livewire 4 + Blade + Tailwind |
 | Panel UI | Filament |
 | Auth | Fortify/Breeze-lite + Filament panel auth |
 | Queue/Cache | Redis |
