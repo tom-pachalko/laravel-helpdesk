@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "filament/filament": "^5.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.0"
@@ -55,7 +56,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -84,6 +86,18 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "Transitive openspout 4.x ODS reader DoS via filament/actions; spreadsheet imports are unused."
+            }
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-fzw3-cjhk-3239": "Transitive openspout 4.x ODS reader DoS via filament/actions; spreadsheet imports are unused."
+                }
+            }
         }
     },
     "minimum-stability": "stable",

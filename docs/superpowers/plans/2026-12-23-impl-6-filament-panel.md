@@ -224,12 +224,12 @@ Summarize Slice 6a changes and verification output. Wait for user OK before Task
   - `User implements Filament\Models\Contracts\FilamentUser` (`canAccessPanel(Panel $panel): bool`)
   - `AdminPanelProvider` (`id: 'admin'`, `path: 'admin'`, `authGuard: 'web'`, `login()`, `EnsureActiveStaffUser` in `authMiddleware`)
 
-- [ ] **Step 1: Install `filament/filament:^5.0` and publish Filament assets**
+- [x] **Step 1: Install `filament/filament:^5.0` and publish Filament assets**
 
 Run: `make composer cmd="require filament/filament:^5.0 -W" && make artisan cmd="filament:assets"`  
 Expected: Composer installs Filament v5 cleanly on Laravel 13 + Livewire 4 and publishes panel assets.
 
-- [ ] **Step 2: Write the failing test in `tests/Feature/Filament/PanelAccessAndGuardIsolationTest.php`**
+- [x] **Step 2: Write the failing test in `tests/Feature/Filament/PanelAccessAndGuardIsolationTest.php`**
 
 ```php
 <?php
@@ -274,23 +274,23 @@ it('denies panel access and invalidates mid-session access when a staff user is 
 });
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=PanelAccessAndGuardIsolationTest"`  
 Expected: FAIL (`/admin` returns `404` before `AdminPanelProvider` is registered).
 
-- [ ] **Step 4: Implement `User::canAccessPanel()`, `EnsureActiveStaffUser`, and `AdminPanelProvider`**
+- [x] **Step 4: Implement `User::canAccessPanel()`, `EnsureActiveStaffUser`, and `AdminPanelProvider`**
 
 - Implement `FilamentUser` on `App\Models\User`: `canAccessPanel(Panel $panel): bool` returns `$this->is_active && in_array($this->role, [Role::Admin, Role::Agent], true)`.
 - Create `app/Http/Middleware/EnsureActiveStaffUser.php`: if `$user = Auth::guard('web')->user()` is an instance of `User` and `! $user->is_active`, call `Auth::guard('web')->logout()`, `$request->session()->invalidate()`, `$request->session()->regenerateToken()`, and redirect to `Filament::getLoginUrl()`.
 - Create `app/Providers/Filament/AdminPanelProvider.php` and register it in `bootstrap/providers.php`: configure `id('admin')`, `path('admin')`, `login()`, `authGuard('web')`, `brandName(fn (): string => (string) config('app.name', 'Laravel Helpdesk'))`, resource/page discovery under `app/Filament/`, standard Filament web middlewares, and `authMiddleware([Authenticate::class, EnsureActiveStaffUser::class])`.
 
-- [ ] **Step 5: Run full tests and QA**
+- [x] **Step 5: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 6: Checkpoint — stop for user review and optional commit**
+- [x] **Step 6: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 6b changes and verification output. Wait for user OK before Task 3.
 
