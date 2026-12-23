@@ -437,7 +437,7 @@ Summarize Slice 5b changes and verification output. Wait for user OK before Task
   - `GET /portal/tickets/create` (`portal.tickets.create`) under `['auth:customer', 'verified']`
   - `App\Livewire\Portal\CreateTicketForm` (`$subject = ''`, `$body = ''`, `submit(CreateCustomerTicket $createCustomerTicket): void`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Portal/CreateCustomerTicketPortalTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Portal/CreateCustomerTicketPortalTest.php`**
 
 ```php
 <?php
@@ -507,24 +507,24 @@ it('creates a ticket inheriting customer company_id, redirects to thread view, a
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CreateCustomerTicketPortalTest"`  
 Expected: FAIL (`404` / route mismatch because `/portal/tickets/create` matches `{ticket}` or is undefined, and `CreateTicketForm` does not exist).
 
-- [ ] **Step 3: Implement `CustomerPortalController::create`, `CreateTicketForm`, views, and route**
+- [x] **Step 3: Implement `CustomerPortalController::create`, `CreateTicketForm`, views, and route**
 
 - In `routes/customer_portal.php`: register `Route::get('/portal/tickets/create', [CustomerPortalController::class, 'create'])->name('portal.tickets.create');` **above** `/portal/tickets/{ticket}`.
 - In `app/Http/Controllers/CustomerPortalController.php`: add `create(Request $request): View` authorizing `Gate::forUser($this->customer($request))->authorize('create', Ticket::class)` and returning `view('portal.create')`.
 - Create `app/Livewire/Portal/CreateTicketForm.php` (`$subject = ''`, `$body = ''`, `rules()`, `submit(CreateCustomerTicket $createCustomerTicket)` authorizing `create`, checking 5/60s `'customer-ticket-create:'.$customer->id` `RateLimiter` before `validate()`, trimming inputs before `validate()`, hitting `RateLimiter`, creating ticket, flashing `'status' => 'Your ticket has been created.'`, redirecting to `route('portal.tickets.show', $ticket)`).
 - Create `resources/views/livewire/portal/create-ticket-form.blade.php` and `resources/views/portal/create.blade.php`.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 5c changes and verification output. Wait for user OK before Task 4.
 

@@ -15,6 +15,16 @@ class CustomerPortalController extends Controller
         return view('portal.index');
     }
 
+    public function create(Request $request): View
+    {
+        $customer = $request->user('customer');
+        abort_unless($customer instanceof Customer, 403);
+
+        Gate::forUser($customer)->authorize('create', Ticket::class);
+
+        return view('portal.create');
+    }
+
     public function show(Request $request, Ticket $ticket): View
     {
         $customer = $request->user('customer');
