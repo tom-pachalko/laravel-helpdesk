@@ -23,11 +23,20 @@ it('returns 404 when a valid signature references an unknown tracking token', fu
     $this->get($signed)->assertNotFound();
 });
 
-it('renders public messages with eager-loaded authors, hides internal notes, and supports customer-linked tickets read-only', function () {
+it('returns 404 for a customer-owned ticket even when its tracking token is known', function () {
+    $customer = Customer::factory()->create();
+    $ticket = Ticket::factory()->create(['customer_id' => $customer->id, 'subject' => 'Owned ticket subject']);
+
+    $this->get(URL::signedRoute('tickets.track', ['trackingToken' => $ticket->tracking_token]))
+        ->assertNotFound()
+        ->assertDontSee('Owned ticket subject');
+});
+
+it('renders public messages with eager-loaded authors and hides internal notes on unclaimed guest tickets', function () {
     $customer = Customer::factory()->create(['name' => 'Alice Customer']);
     $agent = User::factory()->agent()->create(['name' => 'Bob Support']);
     $ticket = Ticket::factory()->create([
-        'customer_id' => $customer->id,
+        'customer_id' => null,
         'subject' => 'VPN connection drops',
         'status' => TicketStatus::WaitingCustomer,
         'requester_name' => 'Alice Guest',

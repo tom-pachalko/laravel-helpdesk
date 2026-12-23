@@ -8,7 +8,6 @@ use App\Enums\TicketStatus;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Ticket;
-use Illuminate\Support\Str;
 
 it('creates a customer ticket inheriting company_id and initial customer-authored public message', function () {
     $company = Company::factory()->create();
@@ -37,7 +36,7 @@ it('creates a customer ticket inheriting company_id and initial customer-authore
         ->and($companyTicket->priority)->toBe(TicketPriority::Medium)
         ->and($companyTicket->requester_name)->toBe('Alice Corp')
         ->and($companyTicket->requester_email)->toBe('alice@corp.test')
-        ->and(Str::isUuid($companyTicket->tracking_token))->toBeTrue()
+        ->and($companyTicket->tracking_token)->toBeNull()
         ->and($directTicket->company_id)->toBeNull();
 
     $firstMessage = $companyTicket->messages()->sole();
@@ -74,7 +73,7 @@ it('applies Version B status transitions and bumps updated_at on customer reply'
     'closed reopens to open' => [TicketStatus::Closed, TicketStatus::Open],
 ]);
 
-it('claims an unclaimed guest ticket with matching verified email, inherits company_id, and rotates tracking_token', function () {
+it('claims an unclaimed guest ticket with matching verified email, inherits company_id, and clears tracking_token', function () {
     $company = Company::factory()->create();
     $customer = Customer::factory()->create([
         'company_id' => $company->id,
@@ -86,6 +85,7 @@ it('claims an unclaimed guest ticket with matching verified email, inherits comp
         'requester_email' => 'CLAIMANT@Example.com',
     ]);
     $originalToken = $guestTicket->tracking_token;
+    expect($originalToken)->not->toBeNull();
 
     $claimed = app(ClaimGuestTicket::class)->execute($customer, "  {$originalToken}  ");
 
@@ -93,8 +93,7 @@ it('claims an unclaimed guest ticket with matching verified email, inherits comp
         ->and($claimed->id)->toBe($guestTicket->id)
         ->and($claimed->customer_id)->toBe($customer->id)
         ->and($claimed->company_id)->toBe($company->id)
-        ->and($claimed->tracking_token)->not->toBe($originalToken)
-        ->and(Str::isUuid($claimed->tracking_token))->toBeTrue();
+        ->and($claimed->tracking_token)->toBeNull();
 });
 
 it('prioritizes customer company_id over guest ticket company_id and preserves ticket company_id when customer has none', function () {

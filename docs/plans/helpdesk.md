@@ -244,13 +244,18 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Slices 4a–4d — plan: [`docs/superpowers/plans/2026-12-22-impl-4-guest-portal.md`](../superpowers/plans/2026-12-22-impl-4-guest-portal.md)
 
 ### 5. Customer portal
-- Livewire 4: own tickets, thread, reply
-- Claim guest tickets to account safely: requires a logged-in verified `Customer` with matching email **plus** possession of `tracking_token` (rotating `tracking_token` on claim; never auto-linking unauthenticated guest submissions)
+- Livewire 4: own tickets (`/portal`, newest activity first, filters All / Open / Resolved & Closed), thread view, new ticket, reply
+- Customers may reply in any status: `waiting_customer` / `resolved` → `in_progress`, `closed` → `open` (via `TransitionTicketStatus`)
+- New and claimed tickets inherit `customer.company_id`; customers have no UI to view or change their company
+- Claim guest tickets to account safely: requires a logged-in verified `Customer` with matching email **plus** possession of `tracking_token` (clearing `tracking_token` to `null` on claim; never auto-linking unauthenticated guest submissions)
+- Customer-owned tickets (`customer_id !== null`) have `tracking_token = null` and are never reachable via public guest tracking (`/tickets/track` lookup ignores them and `/tickets/track/{trackingToken}` returns `404`)
+- Slices 5a–5d — plan: [`docs/superpowers/plans/2026-12-22-impl-5-customer-portal.md`](../superpowers/plans/2026-12-22-impl-5-customer-portal.md)
 
 ### 6. Company panel (Filament)
 - Queue resource: filters, assignment, status/priority via workflow Action
 - Message thread
 - Manage agents (seed: one company)
+- Admin-only customer → company assignment: syncs `company_id` across all of that customer's tickets and clears an `assignee_id` that is no longer valid for the new company (not available in the customer portal)
 
 ### 7. Attachments, mail, events
 - Private disk uploads; authorized/token downloads

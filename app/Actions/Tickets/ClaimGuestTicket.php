@@ -6,10 +6,16 @@ use App\Models\Customer;
 use App\Models\Ticket;
 use App\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class ClaimGuestTicket
 {
+    public function canClaim(Customer $customer, Ticket $ticket): bool
+    {
+        return $customer->hasVerifiedEmail()
+            && $ticket->customer_id === null
+            && EmailAddress::normalize($ticket->requester_email) === EmailAddress::normalize($customer->email);
+    }
+
     public function execute(Customer $customer, string $trackingToken): ?Ticket
     {
         $token = trim($trackingToken);
@@ -25,15 +31,14 @@ class ClaimGuestTicket
                 ->lockForUpdate()
                 ->first();
 
-            if ($ticket === null
-                || EmailAddress::normalize($ticket->requester_email) !== EmailAddress::normalize($customer->email)) {
+            if ($ticket === null || ! $this->canClaim($customer, $ticket)) {
                 return null;
             }
 
             $ticket->update([
                 'customer_id' => $customer->id,
                 'company_id' => $customer->company_id ?? $ticket->company_id,
-                'tracking_token' => (string) Str::uuid(),
+                'tracking_token' => null,
             ]);
 
             return $ticket->refresh();

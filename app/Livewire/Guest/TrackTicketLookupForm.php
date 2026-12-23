@@ -54,6 +54,7 @@ class TrackTicketLookupForm extends Component
 
         $ticket = Ticket::query()
             ->where('tracking_token', $this->trackingToken)
+            ->whereNull('customer_id')
             ->whereRaw('LOWER(requester_email) = ?', [$this->requesterEmail])
             ->first();
 

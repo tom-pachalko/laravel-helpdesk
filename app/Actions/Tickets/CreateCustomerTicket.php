@@ -9,7 +9,6 @@ use App\Models\Message;
 use App\Models\Ticket;
 use App\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class CreateCustomerTicket
 {
@@ -25,7 +24,6 @@ class CreateCustomerTicket
                 'priority' => TicketPriority::Medium,
                 'requester_name' => $customer->name,
                 'requester_email' => EmailAddress::normalize($customer->email),
-                'tracking_token' => (string) Str::uuid(),
             ]);
 
             Message::query()->create([

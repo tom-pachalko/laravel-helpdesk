@@ -25,8 +25,8 @@ Impl 3 delivered verified `Customer` authentication (`auth:customer` + `verified
   - `resolved` → `in_progress`
   - `closed` → `open`
   - `open` and `in_progress` → unchanged (touching `tickets.updated_at`).
-- Allow verified customers to claim unclaimed guest tickets (`customer_id = null`) matching their verified email address + `tracking_token` (`ClaimGuestTicket` Action), both from a `ClaimTicketForm` widget in `/portal` and via a one-click *"Claim to my account"* button when viewing their unclaimed guest ticket at `/tickets/track/{trackingToken}`. Claiming assigns `customer_id = $customer->id`, inherits `$customer->company_id` when `ticket.company_id` is `null`, and rotates `tracking_token`.
-- Unify guest vs. customer tracking visibility: tickets with `customer_id !== null` are **not** publicly viewable via `/tickets/track` lookup or `/tickets/track/{trackingToken}` (signed-in ticket owner visiting an old link redirects to `/portal/tickets/{ticket}`; everyone else sees a generic *"Log in to Customer Portal"* notice with zero ticket content exposed).
+- Allow verified customers to claim unclaimed guest tickets (`customer_id = null`) matching their verified email address + `tracking_token` (`ClaimGuestTicket` Action), both from a `ClaimTicketForm` widget in `/portal` and via a one-click *"Claim ticket to my account & reply"* button when viewing their unclaimed guest ticket at `/tickets/track/{trackingToken}`. Claiming assigns `customer_id = $customer->id`, inherits `$customer->company_id ?? $ticket->company_id`, and clears `tracking_token` to `null`.
+- Unify guest vs. customer tracking visibility: `tickets.tracking_token` is nullable (`null` on portal-created and claimed tickets), and `TrackTicketLookupForm` + `GuestTicketTrackingController` scope queries with `whereNull('customer_id')` (`404` on `/tickets/track/{trackingToken}` when owned or cleared).
 - Record in `docs/plans/helpdesk.md` § B.6 that Admin assignment/change of `customer.company_id` in Filament (Impl 6) will synchronize `company_id` across all of that customer's tickets (clearing `assignee_id` if an assigned agent does not serve the new company).
 
 ### Non-Goals
@@ -103,7 +103,7 @@ Keep Approach 1's UI and Actions while adding `SyncCustomerCompanyTickets` + `Cu
     - `priority => TicketPriority::Medium`
     - `requester_name => $customer->name`
     - `requester_email => EmailAddress::normalize($customer->email)`
-    - `tracking_token => (string) Str::uuid()`
+    - `tracking_token => null` (nullable column; customer-owned tickets do not have guest tracking tokens)
   - Creates initial public `Message` (`ticket_id => $ticket->id`, `customer_id => $customer->id`, `user_id => null`, `body => trim($body)`, `is_internal => false`).
   - Returns `$ticket`.
 
@@ -127,10 +127,11 @@ Keep Approach 1's UI and Actions while adding `SyncCustomerCompanyTickets` + `Cu
   - Queries `$ticket = Ticket::query()->where('tracking_token', trim($trackingToken))->whereNull('customer_id')->lockForUpdate()->first()`.
   - If `$ticket === null`: returns `null`.
   - If `EmailAddress::normalize($ticket->requester_email) !== EmailAddress::normalize($customer->email)`: returns `null`.
+  - Helper `canClaim(Customer $customer, Ticket $ticket): bool` centralizes the verified-email + `customer_id === null` + normalized email match rule for both `execute()` and `GuestTicketTrackingController`.
   - Updates `$ticket`:
     - `customer_id => $customer->id`
-    - `company_id => $ticket->company_id ?? $customer->company_id`
-    - `tracking_token => (string) Str::uuid()` (rotates token on claim).
+    - `company_id => $customer->company_id ?? $ticket->company_id`
+    - `tracking_token => null` (clears guest token on claim).
   - Returns `$ticket->refresh()`.
 
 ### 3. Routes, Layout, and Guest Tracking Adjustments
@@ -147,12 +148,8 @@ Keep Approach 1's UI and Actions while adding `SyncCustomerCompanyTickets` + `Cu
 - **Guest tracking adjustments for `customer_id !== null`:**
   - `TrackTicketLookupForm` (`app/Livewire/Guest/TrackTicketLookupForm.php`): add `->whereNull('customer_id')` to the lookup query so customer-owned tickets return the standard generic not-found message.
   - `GuestTicketTrackingController::show` (`app/Http/Controllers/GuestTicketTrackingController.php`):
-    - If `$ticket->customer_id !== null`:
-      - If `Auth::guard('customer')->user()` is a verified `Customer` with `id === $ticket->customer_id`, redirect to `route('portal.tickets.show', $ticket)`.
-      - Otherwise render `resources/views/guest/track-claimed.blade.php` (exposing **zero** ticket details — only a notice that this ticket belongs to a customer account and a link to `route('login')`).
-    - If `$ticket->customer_id === null`:
-      - Compute `$canClaim = $currentCustomer instanceof Customer && $currentCustomer->hasVerifiedEmail() && EmailAddress::normalize($currentCustomer->email) === EmailAddress::normalize($ticket->requester_email)`.
-      - When `$canClaim` is `true`, `track-show.blade.php` displays a `POST` form to `route('portal.tickets.claim')` (with hidden `tracking_token`) labeled *"Claim ticket to my account & reply"*.
+    - Queries `Ticket::query()->where('tracking_token', $trackingToken)->whereNull('customer_id')->firstOrFail()` so claimed or customer-owned tickets always return `404`.
+    - Computes `$canClaim = $customer instanceof Customer && $claimGuestTicket->canClaim($customer, $ticket)` and renders the `POST` form to `route('portal.tickets.claim')` labeled *"Claim ticket to my account & reply"* when `true`.
   - Update `tests/Feature/Guest/GuestTicketTrackingViewTest.php` (which tested the superseded Impl 4 read-only-when-linked behavior) so guest thread rendering tests `customer_id = null` and customer-owned tickets assert hidden content / owner redirect.
 
 ### 4. Livewire 4 Portal Components (`app/Livewire/Portal/`)

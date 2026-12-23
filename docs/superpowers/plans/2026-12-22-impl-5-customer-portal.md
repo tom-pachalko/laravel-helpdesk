@@ -553,7 +553,7 @@ Summarize Slice 5c changes and verification output. Wait for user OK before Task
   - `POST /portal/tickets/claim` (`portal.tickets.claim`, `['auth:customer', 'verified', 'throttle:6,1']`) via `CustomerTicketClaimController::store`
   - Public tracking retirement for `customer_id !== null` across `TrackTicketLookupForm` and `GuestTicketTrackingController`
 
-- [ ] **Step 1: Write `tests/Feature/Portal/ClaimGuestTicketPortalTest.php` and update `tests/Feature/Guest/GuestTicketTrackingViewTest.php`**
+- [x] **Step 1: Write `tests/Feature/Portal/ClaimGuestTicketPortalTest.php` and update `tests/Feature/Guest/GuestTicketTrackingViewTest.php`**
 
 In `tests/Feature/Guest/GuestTicketTrackingViewTest.php`, update the third test to set `'customer_id' => null` (so it tests guest tracking on an unclaimed guest ticket) and add assertions in `ClaimGuestTicketPortalTest.php` covering `customer_id !== null` retirement:
 
@@ -694,12 +694,12 @@ it('returns a generic error for wrong-email or unknown tokens and throttles afte
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `make artisan cmd="test --filter=ClaimGuestTicketPortalTest"`  
 Expected: FAIL (`ClaimTicketForm` and `portal.tickets.claim` missing).
 
-- [ ] **Step 3: Implement `ClaimTicketForm`, `CustomerTicketClaimController`, guest-tracking retirement, and `docs/plans/helpdesk.md` sync**
+- [x] **Step 3: Implement `ClaimTicketForm`, `CustomerTicketClaimController`, guest-tracking retirement, and `docs/plans/helpdesk.md` sync**
 
 - Create `app/Livewire/Portal/ClaimTicketForm.php` + `resources/views/livewire/portal/claim-ticket-form.blade.php` and embed `<livewire:portal.claim-ticket-form />` on `resources/views/portal/index.blade.php`.
 - Create `app/Http/Controllers/CustomerTicketClaimController.php` (`store(Request $request, ClaimGuestTicket $claimGuestTicket): RedirectResponse`) and register `POST /portal/tickets/claim` (`portal.tickets.claim`, `middleware('throttle:6,1')`) in `routes/customer_portal.php`.
@@ -709,7 +709,7 @@ Expected: FAIL (`ClaimTicketForm` and `portal.tickets.claim` missing).
   - When `$ticket->customer_id === null`: pass `'canClaim' => ...` to `guest.track-show` and render the `POST route('portal.tickets.claim')` button when `true`.
 - Update `docs/plans/helpdesk.md` § B.5 (Impl 5 deliverables + plan link) and § B.6 (Admin customer-to-company assignment syncing `company_id` across all customer tickets and clearing incompatible `assignee_id`).
 
-- [ ] **Step 4: Run full test suite and QA gate**
+- [x] **Step 4: Run full test suite and QA gate**
 
 Run: `make test && make qa`  
 Expected: PASS (full Pest suite green; Pint, Larastan level 5, and PHPMD exit 0).

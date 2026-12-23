@@ -48,6 +48,7 @@ class DatabaseSeeder extends Seeder
             'priority' => TicketPriority::High,
             'requester_name' => $customer->name,
             'requester_email' => $customer->email,
+            'tracking_token' => null,
         ]);
 
         Message::factory()->create([

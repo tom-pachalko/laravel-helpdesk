@@ -35,6 +35,16 @@ class TicketThread extends Component
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function validationAttributes(): array
+    {
+        return [
+            'body' => 'reply',
+        ];
+    }
+
     public function submitReply(AddCustomerReply $addCustomerReply): void
     {
         $customer = $this->authorizeFor('reply');

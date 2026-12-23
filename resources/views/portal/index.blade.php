@@ -18,5 +18,7 @@
         </div>
 
         <livewire:portal.customer-tickets-list />
+
+        <livewire:portal.claim-ticket-form />
     </div>
 @endsection

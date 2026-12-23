@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Ticket;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -27,6 +28,8 @@ class CustomerTicketsList extends Component
     {
         $customer = Auth::guard('customer')->user();
         abort_unless($customer instanceof Customer, 403);
+
+        Gate::forUser($customer)->authorize('viewAny', Ticket::class);
 
         $query = Ticket::query()->where('customer_id', $customer->id);
 

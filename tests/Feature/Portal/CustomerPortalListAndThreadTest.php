@@ -76,6 +76,12 @@ it('forbids viewing or replying to another customers ticket or an unclaimed gues
     Livewire::actingAs($customer, 'customer')
         ->test(TicketThread::class, ['ticket' => $otherTicket])
         ->assertForbidden();
+
+    $unverified = Customer::factory()->unverified()->create();
+
+    Livewire::actingAs($unverified, 'customer')
+        ->test(CustomerTicketsList::class)
+        ->assertForbidden();
 });
 
 it('renders public messages without internal notes, posts throttled replies, and transitions closed or waiting tickets', function () {
