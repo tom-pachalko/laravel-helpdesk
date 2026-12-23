@@ -69,6 +69,19 @@
             </div>
 
             <div class="flex items-center gap-3">
+                @if ($canClaim ?? false)
+                    <form method="POST" action="{{ route('portal.tickets.claim') }}">
+                        @csrf
+                        <input type="hidden" name="tracking_token" value="{{ $ticket->tracking_token }}">
+                        <button
+                            type="submit"
+                            class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                        >
+                            Claim ticket to my account &amp; reply
+                        </button>
+                    </form>
+                @endif
+
                 @auth('customer')
                     <a
                         href="{{ route('portal.home') }}"

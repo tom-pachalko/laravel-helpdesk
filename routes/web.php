@@ -12,3 +12,4 @@ Route::get('/tickets/track/{trackingToken}', [GuestTicketTrackingController::cla
     ->name('tickets.track');
 
 require __DIR__.'/customer_auth.php';
+require __DIR__.'/customer_portal.php';
