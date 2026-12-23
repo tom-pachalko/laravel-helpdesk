@@ -83,7 +83,7 @@
   - `AddCustomerReply::execute(Customer $customer, Ticket $ticket, string $body): Message`
   - `ClaimGuestTicket::execute(Customer $customer, string $trackingToken): ?Ticket`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Portal/CustomerTicketActionsTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Portal/CustomerTicketActionsTest.php`**
 
 ```php
 <?php
@@ -204,23 +204,23 @@ it('refuses to claim when customer is unverified, email differs, token is unknow
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerTicketActionsTest"`  
 Expected: FAIL (`Target class [App\Actions\Tickets\CreateCustomerTicket] does not exist`).
 
-- [ ] **Step 3: Implement `CreateCustomerTicket`, `AddCustomerReply`, and `ClaimGuestTicket`**
+- [x] **Step 3: Implement `CreateCustomerTicket`, `AddCustomerReply`, and `ClaimGuestTicket`**
 
 - In `app/Actions/Tickets/CreateCustomerTicket.php`: inside `DB::transaction`, create `Ticket` (`company_id: $customer->company_id`, `customer_id: $customer->id`, `assignee_id: null`, `subject: trim($subject)`, `status: TicketStatus::Open`, `priority: TicketPriority::Medium`, `requester_name: $customer->name`, `requester_email: EmailAddress::normalize($customer->email)`, `tracking_token: (string) Str::uuid()`) + initial public `Message` (`customer_id: $customer->id`, `user_id: null`, `body: trim($body)`, `is_internal: false`) and return `$ticket`.
 - In `app/Actions/Tickets/AddCustomerReply.php`: inject `TransitionTicketStatus`, inside `DB::transaction` create the customer `Message` (`customer_id: $customer->id`, `user_id: null`, `body: trim($body)`, `is_internal: false`), map `WaitingCustomer | Resolved => InProgress`, `Closed => Open`, `Open | InProgress => null`; call `$this->transitionTicketStatus->execute($ticket, $target)` when non-null, else `$ticket->touch()`; return `$message`.
 - In `app/Actions/Tickets/ClaimGuestTicket.php`: return `null` when `! $customer->hasVerifiedEmail()` or `trim($trackingToken) === ''`; inside `DB::transaction`, lock matching `where('tracking_token', trim($trackingToken))->whereNull('customer_id')->lockForUpdate()->first()`; verify normalized emails match; update `customer_id`, `company_id` (`$ticket->company_id ?? $customer->company_id`), and `tracking_token` (`(string) Str::uuid()`); return `$ticket->refresh()`.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 5a changes and verification output. Wait for user OK before Task 2.
 
