@@ -323,7 +323,7 @@ Summarize Slice 6b changes and verification output. Wait for user OK before Task
   - `SyncCompanyAgents::execute(Company $company, array $agentIds): Company`
   - `CustomerPolicy`, `CompanyPolicy`, `UserPolicy`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Filament/StaffWorkflowActionsAndPoliciesTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Filament/StaffWorkflowActionsAndPoliciesTest.php`**
 
 ```php
 <?php
@@ -466,21 +466,21 @@ it('enforces CustomerPolicy, CompanyPolicy, and message-safe UserPolicy rules', 
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=StaffWorkflowActionsAndPoliciesTest"`  
 Expected: FAIL (`TransitionTicketStatus::allowedTargetsFor` / `AddStaffMessage` undefined).
 
-- [ ] **Step 3: Implement `TransitionTicketStatus::allowedTargetsFor()`, the 6 Actions, and the 3 Policies**
+- [x] **Step 3: Implement `TransitionTicketStatus::allowedTargetsFor()`, the 6 Actions, and the 3 Policies**
 
 Implement `TransitionTicketStatus::allowedTargetsFor()`, `AddStaffMessage`, `AssignTicket`, `UpdateTicketPriority`, `AssignCustomerCompany`, `SyncAgentCompanies`, `SyncCompanyAgents`, `CustomerPolicy`, `CompanyPolicy`, and `UserPolicy` per Spec § 2 & § 3.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 6c changes and verification output. Wait for user OK before Task 4.
 
