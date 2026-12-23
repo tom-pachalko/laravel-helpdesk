@@ -16,7 +16,6 @@ class CreateCustomerTicket
     {
         return DB::transaction(function () use ($customer, $subject, $body): Ticket {
             $ticket = Ticket::query()->create([
-                'company_id' => $customer->company_id,
                 'customer_id' => $customer->id,
                 'assignee_id' => null,
                 'subject' => trim($subject),

@@ -16,7 +16,6 @@ it('claims an unclaimed guest ticket from /portal, inherits company_id, clears t
         'email' => 'alice@example.com',
     ]);
     $ticket = Ticket::factory()->create([
-        'company_id' => null,
         'customer_id' => null,
         'subject' => 'Guest VPN setup help',
         'requester_email' => 'ALICE@Example.com',
@@ -33,7 +32,7 @@ it('claims an unclaimed guest ticket from /portal, inherits company_id, clears t
 
     $claimed = $ticket->fresh();
     expect($claimed->customer_id)->toBe($customer->id)
-        ->and($claimed->company_id)->toBe($company->id)
+        ->and($claimed->resolvedCompanyId())->toBe($company->id)
         ->and($claimed->tracking_token)->toBeNull();
 
     $this->get($oldSignedUrl)->assertNotFound();

@@ -15,7 +15,7 @@ it('creates an open medium-priority company-less guest ticket with initial publi
         body: '  Could you clarify VAT on my receipt?  ',
     );
 
-    expect($ticket->company_id)->toBeNull()
+    expect($ticket->resolvedCompanyId())->toBeNull()
         ->and($ticket->customer_id)->toBeNull()
         ->and($ticket->assignee_id)->toBeNull()
         ->and($ticket->status)->toBe(TicketStatus::Open)

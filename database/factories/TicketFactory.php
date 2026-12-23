@@ -19,7 +19,6 @@ class TicketFactory extends Factory
     public function definition(): array
     {
         return [
-            'company_id' => null,
             'customer_id' => null,
             'assignee_id' => null,
             'subject' => fake()->sentence(6),
@@ -29,12 +28,5 @@ class TicketFactory extends Factory
             'requester_email' => fake()->safeEmail(),
             'tracking_token' => (string) Str::uuid(),
         ];
-    }
-
-    public function companyLess(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'company_id' => null,
-        ]);
     }
 }

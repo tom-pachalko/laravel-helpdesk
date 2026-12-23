@@ -81,7 +81,7 @@
   - `Customer::tickets(): HasMany`, `Customer::scopeVisibleTo(Builder $query, User $staff): void`
   - `User::$is_active` (`bool`), `User::messages(): HasMany`, `User::assignedTickets(): HasMany`, `User::scopeEligibleAssigneesFor(Builder $query, ?int $companyId): void`, `UserFactory::inactive(): static`
 
-- [ ] **Step 1: Write `tests/Feature/Domain/NormalizedCompanyAndActiveStaffTest.php` and update `company_id` references in existing tests**
+- [x] **Step 1: Write `tests/Feature/Domain/NormalizedCompanyAndActiveStaffTest.php` and update `company_id` references in existing tests**
 
 Create `tests/Feature/Domain/NormalizedCompanyAndActiveStaffTest.php`:
 
@@ -185,24 +185,24 @@ Update the 7 existing test files that passed `'company_id'` directly to `Ticket:
 - `tests/Feature/Guest/CreateGuestTicketTest.php`: assert `$ticket->resolvedCompanyId()->toBeNull()` instead of `$ticket->company_id`.
 - `tests/Feature/Portal/CustomerTicketActionsTest.php`, `CreateCustomerTicketPortalTest.php`, `ClaimGuestTicketPortalTest.php`: replace `$ticket->company_id` assertions with `$ticket->resolvedCompanyId()` (and remove the obsolete Impl 5 test `'prioritizes customer company_id over guest ticket company_id...'` since guest tickets no longer carry `company_id`).
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `make artisan cmd="test --filter=NormalizedCompanyAndActiveStaffTest"`  
 Expected: FAIL (`Schema::hasColumn('tickets', 'company_id')` is still `true` and `resolvedCompanyId()` does not exist).
 
-- [ ] **Step 3: Implement migrations, model relations/scopes, enum labels, `TicketPolicy`, and factory/seeder/action updates**
+- [x] **Step 3: Implement migrations, model relations/scopes, enum labels, `TicketPolicy`, and factory/seeder/action updates**
 
 - Create `2026_12_23_130000_drop_company_id_from_tickets_table.php` (`$table->dropConstrainedForeignId('company_id')` in `up()`; re-add nullable constrained `company_id` with `nullOnDelete()` and backfill from `customers.company_id` in `down()`).
 - Create `2026_12_23_130100_add_is_active_to_users_table.php` (`$table->boolean('is_active')->default(true)->after('role')` in `up()`; `dropColumn('is_active')` in `down()`).
 - Add `label(): string` to `TicketPriority` and `Role`.
 - Update `Ticket`, `Company`, `Customer`, `User`, `AppServiceProvider`, `TicketPolicy`, `CreateGuestTicket`, `CreateCustomerTicket`, `ClaimGuestTicket`, `TicketFactory`, `UserFactory`, and `DatabaseSeeder` per Spec § 2 & § 3, then run `make artisan cmd="migrate"` on the dev database.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 6a changes and verification output. Wait for user OK before Task 2.
 

@@ -40,7 +40,6 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $companyTicket = Ticket::factory()->create([
-            'company_id' => $company->id,
             'customer_id' => $customer->id,
             'assignee_id' => $agent->id,
             'subject' => 'Cannot reset password',
@@ -66,7 +65,7 @@ class DatabaseSeeder extends Seeder
             'is_internal' => false,
         ]);
 
-        $generalTicket = Ticket::factory()->companyLess()->create([
+        $generalTicket = Ticket::factory()->create([
             'customer_id' => null,
             'assignee_id' => null,
             'subject' => 'Guest inquiry about billing',

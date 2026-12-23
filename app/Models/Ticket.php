@@ -18,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property TicketPriority $priority
  */
 #[Fillable([
-    'company_id',
     'customer_id',
     'assignee_id',
     'subject',
@@ -42,14 +41,6 @@ class Ticket extends Model
             'status' => TicketStatus::class,
             'priority' => TicketPriority::class,
         ];
-    }
-
-    /**
-     * @return BelongsTo<Company, $this>
-     */
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
     }
 
     /**
@@ -92,6 +83,17 @@ class Ticket extends Model
         return $this->hasMany(TicketEvent::class);
     }
 
+    public function resolvedCompanyId(): ?int
+    {
+        if ($this->customer_id === null) {
+            return null;
+        }
+
+        $this->loadMissing('customer');
+
+        return $this->customer?->company_id;
+    }
+
     /**
      * @param  Builder<Ticket>  $query
      */
@@ -124,11 +126,14 @@ class Ticket extends Model
             return;
         }
 
-        $companyIds = $staff->companies()->pluck('companies.id');
+        $companyIds = $staff->companies()->select('companies.id');
 
         $query->where(function (Builder $q) use ($companyIds): void {
-            $q->whereNull('company_id')
-                ->orWhereIn('company_id', $companyIds);
+            $q->whereNull('customer_id')
+                ->orWhereHas('customer', function (Builder $customerQuery) use ($companyIds): void {
+                    $customerQuery->whereNull('company_id')
+                        ->orWhereIn('company_id', $companyIds);
+                });
         });
     }
 }

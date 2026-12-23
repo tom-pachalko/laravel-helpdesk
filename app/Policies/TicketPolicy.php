@@ -15,7 +15,7 @@ class TicketPolicy
             return $actor->hasVerifiedEmail();
         }
 
-        return true;
+        return $actor->is_active;
     }
 
     public function view(User|Customer $actor, Ticket $ticket): bool
@@ -33,7 +33,7 @@ class TicketPolicy
             return $actor->hasVerifiedEmail();
         }
 
-        return true;
+        return $actor->is_active;
     }
 
     public function reply(User|Customer $actor, Ticket $ticket): bool
@@ -63,15 +63,21 @@ class TicketPolicy
 
     private function canStaffViewTicket(User $staff, Ticket $ticket): bool
     {
-        if ($staff->role === Role::Admin || $ticket->company_id === null) {
+        if (! $staff->is_active) {
+            return false;
+        }
+
+        $companyId = $ticket->resolvedCompanyId();
+
+        if ($staff->role === Role::Admin || $companyId === null) {
             return true;
         }
 
         if ($staff->relationLoaded('companies')) {
-            return $staff->companies->contains('id', $ticket->company_id);
+            return $staff->companies->contains('id', $companyId);
         }
 
-        return $staff->companies()->whereKey($ticket->company_id)->exists();
+        return $staff->companies()->whereKey($companyId)->exists();
     }
 
     private function canCustomerViewTicket(Customer $customer, Ticket $ticket): bool
