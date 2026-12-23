@@ -251,7 +251,7 @@ Summarize Slice 5a changes and verification output. Wait for user OK before Task
   - `App\Livewire\Portal\CustomerTicketsList` (`$statusFilter = 'all'`, `setStatusFilter(string $filter): void`)
   - `App\Livewire\Portal\TicketThread` (`#[Locked] public Ticket $ticket`, `$body = ''`, `submitReply(AddCustomerReply $addCustomerReply): void`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Portal/CustomerPortalListAndThreadTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Portal/CustomerPortalListAndThreadTest.php`**
 
 ```php
 <?php
@@ -395,12 +395,12 @@ it('renders public messages without internal notes, posts throttled replies, and
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerPortalListAndThreadTest"`  
 Expected: FAIL (`CustomerTicketsList` / `portal.tickets.show` missing; `/portal` still renders Impl 3 placeholder).
 
-- [ ] **Step 3: Implement portal layout, controller, `CustomerTicketsList`, `TicketThread`, views, and `routes/customer_portal.php`**
+- [x] **Step 3: Implement portal layout, controller, `CustomerTicketsList`, `TicketThread`, views, and `routes/customer_portal.php`**
 
 - Create `resources/views/layouts/customer-portal.blade.php` with CI-safe `@vite` guard, header links (`My Tickets` → `route('portal.home')`, `@if (Route::has('portal.tickets.create'))` `New Ticket` → `route('portal.tickets.create')`), signed-in customer name & email, `POST route('logout')` button, `session('status')` banner, and `@yield('content')`.
 - Create `app/Http/Controllers/CustomerPortalController.php`:
@@ -410,12 +410,12 @@ Expected: FAIL (`CustomerTicketsList` / `portal.tickets.show` missing; `/portal`
 - Create `app/Livewire/Portal/TicketThread.php` (`#[Locked] public Ticket $ticket`, `public string $body = ''`, `mount()` and `render()` authorizing `view`, `submitReply(AddCustomerReply $addCustomerReply)` authorizing `reply` + 10/60s `'customer-ticket-reply:'.$customer->id` `RateLimiter` + trimming `$this->body` before `validate()` + calling `$addCustomerReply->execute(...)` + resetting `$this->body` + `$this->ticket->refresh()`, `render()` querying `where('is_internal', false)->with(['user', 'customer'])->orderBy('created_at')->orderBy('id')->get()`) + `resources/views/livewire/portal/ticket-thread.blade.php`.
 - Create `resources/views/portal/index.blade.php` and `resources/views/portal/show.blade.php`; remove `Route::view('portal', 'portal.home')` from `routes/customer_auth.php`, wire `routes/customer_portal.php` (required from `routes/web.php`), and delete the old `resources/views/portal/home.blade.php` placeholder via PHP/unlink or omit dead reference.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests including `CustomerAuthenticationTest` green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 5b changes and verification output. Wait for user OK before Task 3.
 

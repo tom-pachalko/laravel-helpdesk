@@ -35,7 +35,3 @@ Route::middleware('auth:customer')->group(function (): void {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
-
-Route::middleware(['auth:customer', 'verified'])->group(function (): void {
-    Route::view('portal', 'portal.home')->name('portal.home');
-});
