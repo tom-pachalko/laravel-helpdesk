@@ -29,7 +29,7 @@ it('creates a customer ticket inheriting company_id and initial customer-authore
         body: 'Hello support.',
     );
 
-    expect($companyTicket->company_id)->toBe($company->id)
+    expect($companyTicket->resolvedCompanyId())->toBe($company->id)
         ->and($companyTicket->customer_id)->toBe($customerWithCompany->id)
         ->and($companyTicket->assignee_id)->toBeNull()
         ->and($companyTicket->status)->toBe(TicketStatus::Open)
@@ -37,7 +37,7 @@ it('creates a customer ticket inheriting company_id and initial customer-authore
         ->and($companyTicket->requester_name)->toBe('Alice Corp')
         ->and($companyTicket->requester_email)->toBe('alice@corp.test')
         ->and($companyTicket->tracking_token)->toBeNull()
-        ->and($directTicket->company_id)->toBeNull();
+        ->and($directTicket->resolvedCompanyId())->toBeNull();
 
     $firstMessage = $companyTicket->messages()->sole();
     expect($firstMessage->customer_id)->toBe($customerWithCompany->id)
@@ -80,7 +80,6 @@ it('claims an unclaimed guest ticket with matching verified email, inherits comp
         'email' => 'claimant@example.com',
     ]);
     $guestTicket = Ticket::factory()->create([
-        'company_id' => null,
         'customer_id' => null,
         'requester_email' => 'CLAIMANT@Example.com',
     ]);
@@ -92,40 +91,8 @@ it('claims an unclaimed guest ticket with matching verified email, inherits comp
     expect($claimed)->not->toBeNull()
         ->and($claimed->id)->toBe($guestTicket->id)
         ->and($claimed->customer_id)->toBe($customer->id)
-        ->and($claimed->company_id)->toBe($company->id)
+        ->and($claimed->resolvedCompanyId())->toBe($company->id)
         ->and($claimed->tracking_token)->toBeNull();
-});
-
-it('prioritizes customer company_id over guest ticket company_id and preserves ticket company_id when customer has none', function () {
-    $customerCompany = Company::factory()->create();
-    $otherCompany = Company::factory()->create();
-
-    $customerWithCompany = Customer::factory()->create([
-        'company_id' => $customerCompany->id,
-        'email' => 'with-company@example.com',
-    ]);
-    $customerWithoutCompany = Customer::factory()->create([
-        'company_id' => null,
-        'email' => 'no-company@example.com',
-    ]);
-
-    $ticketForCompanyCustomer = Ticket::factory()->create([
-        'company_id' => $otherCompany->id,
-        'customer_id' => null,
-        'requester_email' => 'with-company@example.com',
-    ]);
-    $ticketForCompanylessCustomer = Ticket::factory()->create([
-        'company_id' => $otherCompany->id,
-        'customer_id' => null,
-        'requester_email' => 'no-company@example.com',
-    ]);
-
-    $action = app(ClaimGuestTicket::class);
-
-    expect($action->execute($customerWithCompany, $ticketForCompanyCustomer->tracking_token)->company_id)
-        ->toBe($customerCompany->id)
-        ->and($action->execute($customerWithoutCompany, $ticketForCompanylessCustomer->tracking_token)->company_id)
-        ->toBe($otherCompany->id);
 });
 
 it('refuses to claim when customer is unverified, email differs, token is unknown, or ticket is already owned', function () {

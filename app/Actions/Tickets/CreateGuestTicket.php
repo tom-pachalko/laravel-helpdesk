@@ -20,7 +20,6 @@ class CreateGuestTicket
     ): Ticket {
         return DB::transaction(function () use ($requesterName, $requesterEmail, $subject, $body): Ticket {
             $ticket = Ticket::query()->create([
-                'company_id' => null,
                 'customer_id' => null,
                 'assignee_id' => null,
                 'subject' => trim($subject),

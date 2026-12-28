@@ -4,6 +4,7 @@ namespace App\Actions\Tickets;
 
 use App\Models\Customer;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Support\EmailAddress;
 use Illuminate\Support\Facades\DB;
 
@@ -35,9 +36,16 @@ class ClaimGuestTicket
                 return null;
             }
 
+            $assigneeId = $ticket->assignee_id;
+
+            if ($assigneeId !== null
+                && ! User::query()->eligibleAssigneesFor($customer->company_id)->whereKey($assigneeId)->exists()) {
+                $assigneeId = null;
+            }
+
             $ticket->update([
                 'customer_id' => $customer->id,
-                'company_id' => $customer->company_id ?? $ticket->company_id,
+                'assignee_id' => $assigneeId,
                 'tracking_token' => null,
             ]);
 

@@ -26,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(! $this->app->isProduction());
 
-        Gate::define('manage-staff', fn (User|Customer $actor): bool => $actor instanceof User && $actor->role === Role::Admin);
+        Gate::define(
+            'manage-staff',
+            fn (User|Customer $actor): bool => $actor instanceof User && $actor->is_active && $actor->role === Role::Admin,
+        );
     }
 }

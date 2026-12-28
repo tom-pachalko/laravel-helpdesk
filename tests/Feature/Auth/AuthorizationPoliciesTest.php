@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Gate;
 it('allows admin full ticket, internal note, attachment, and manage-staff access', function () {
     $admin = User::factory()->admin()->create();
     $company = Company::factory()->create();
-    $ticket = Ticket::factory()->create(['company_id' => $company->id]);
+    $customer = Customer::factory()->create(['company_id' => $company->id]);
+    $ticket = Ticket::factory()->create(['customer_id' => $customer->id]);
     $internal = Message::factory()->create(['ticket_id' => $ticket->id, 'user_id' => $admin->id, 'is_internal' => true]);
     $attachment = Attachment::factory()->create(['ticket_id' => $ticket->id, 'message_id' => $internal->id]);
 
@@ -35,9 +36,11 @@ it('scopes agent access to assigned companies and company-less tickets with or w
     $agent = User::factory()->agent()->create();
     $agent->companies()->attach($companyA);
 
-    $ownCompanyTicket = Ticket::factory()->create(['company_id' => $companyA->id]);
-    $otherCompanyTicket = Ticket::factory()->create(['company_id' => $companyB->id]);
-    $generalTicket = Ticket::factory()->companyLess()->create();
+    $customerA = Customer::factory()->create(['company_id' => $companyA->id]);
+    $customerB = Customer::factory()->create(['company_id' => $companyB->id]);
+    $ownCompanyTicket = Ticket::factory()->create(['customer_id' => $customerA->id]);
+    $otherCompanyTicket = Ticket::factory()->create(['customer_id' => $customerB->id]);
+    $generalTicket = Ticket::factory()->create(['customer_id' => null]);
 
     $freshAgent = User::query()->findOrFail($agent->id);
     $loadedAgent = User::query()->with('companies')->findOrFail($agent->id);

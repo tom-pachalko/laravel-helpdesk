@@ -11,6 +11,6 @@ it('seeds demo staff, customer, and tickets', function () {
     expect(User::query()->where('email', 'admin@example.com')->exists())->toBeTrue()
         ->and(User::query()->where('email', 'agent@example.com')->exists())->toBeTrue()
         ->and(Customer::query()->where('email', 'customer@example.com')->exists())->toBeTrue()
-        ->and(Ticket::query()->whereNotNull('company_id')->count())->toBeGreaterThan(0)
-        ->and(Ticket::query()->whereNull('company_id')->count())->toBeGreaterThan(0);
+        ->and(Ticket::query()->whereHas('customer', fn ($q) => $q->whereNotNull('company_id'))->count())->toBeGreaterThan(0)
+        ->and(Ticket::query()->whereNull('customer_id')->count())->toBeGreaterThan(0);
 });

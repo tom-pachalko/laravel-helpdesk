@@ -26,6 +26,19 @@ class TransitionTicketStatus
     }
 
     /**
+     * @return list<TicketStatus>
+     */
+    public function allowedTargetsFor(TicketStatus $from): array
+    {
+        $allowedValues = $this->allowedTransitions()[$from->value] ?? [];
+
+        return array_map(
+            static fn (string $value): TicketStatus => TicketStatus::from($value),
+            $allowedValues,
+        );
+    }
+
+    /**
      * @return array<string, list<string>>
      */
     private function allowedTransitions(): array

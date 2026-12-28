@@ -43,7 +43,7 @@ it('creates a ticket inheriting customer company_id, redirects to thread view, a
 
     $component->assertRedirect(route('portal.tickets.show', $ticket));
     expect($ticket->customer_id)->toBe($customer->id)
-        ->and($ticket->company_id)->toBe($company->id)
+        ->and($ticket->resolvedCompanyId())->toBe($company->id)
         ->and($ticket->subject)->toBe('API webhook timeout');
 
     foreach (range(2, 5) as $attempt) {
