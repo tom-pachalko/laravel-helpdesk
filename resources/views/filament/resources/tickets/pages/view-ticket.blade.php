@@ -1,0 +1,56 @@
+<x-filament-panels::page>
+    {{ $this->infolist }}
+
+    <x-filament::section heading="Conversation">
+        <div class="space-y-4">
+            @php($ticket = $this->ticketRecord())
+            @forelse ($this->ticketMessages() as $message)
+                <article
+                    wire:key="staff-message-{{ $message->id }}"
+                    @class([
+                        'rounded-xl border p-4 space-y-2',
+                        'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-950/30' => $message->is_internal,
+                        'border-gray-200 bg-white dark:border-white/10 dark:bg-gray-900' => ! $message->is_internal,
+                    ])
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <div class="flex items-center gap-2 font-medium text-gray-950 dark:text-white">
+                            @if ($message->user !== null)
+                                <span>{{ $message->user->name }}</span>
+                                @if ($message->is_internal)
+                                    <x-filament::badge color="warning">Internal note</x-filament::badge>
+                                @else
+                                    <x-filament::badge color="info">Support</x-filament::badge>
+                                @endif
+                            @elseif ($message->customer !== null)
+                                <span>{{ $message->customer->name }}</span>
+                                <x-filament::badge color="gray">Customer</x-filament::badge>
+                            @else
+                                <span>{{ $ticket->requester_name }}</span>
+                                <x-filament::badge color="gray">Guest</x-filament::badge>
+                            @endif
+                        </div>
+
+                        <time class="text-xs text-gray-500 dark:text-gray-400">
+                            {{ $message->created_at?->format('M j, Y H:i') }}
+                        </time>
+                    </div>
+
+                    <p class="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-line">{{ $message->body }}</p>
+                </article>
+            @empty
+                <p class="text-sm text-gray-500 dark:text-gray-400">No messages yet.</p>
+            @endforelse
+        </div>
+    </x-filament::section>
+
+    <form wire:submit="submitMessage" class="space-y-4">
+        {{ $this->replyForm }}
+
+        <div>
+            <x-filament::button type="submit">
+                Send message
+            </x-filament::button>
+        </div>
+    </form>
+</x-filament-panels::page>

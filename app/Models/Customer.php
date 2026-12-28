@@ -14,6 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int|null $company_id
+ * @property-read Company|null $company
+ */
 #[Fillable(['company_id', 'name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class Customer extends Authenticatable implements MustVerifyEmail

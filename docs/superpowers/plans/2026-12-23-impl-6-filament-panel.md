@@ -505,7 +505,7 @@ Summarize Slice 6c changes and verification output. Wait for user OK before Task
   - `ListTickets` (company-scoped queue, filters, quick `assignToMe` table action)
   - `ViewTicket` (header actions `assignToMe`, `assign`, `changeStatus`, `changePriority` + message thread + `submitMessage` composer)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Filament/TicketResourceTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Filament/TicketResourceTest.php`**
 
 ```php
 <?php
@@ -623,23 +623,23 @@ it('renders public and internal messages and posts internal notes or status-tran
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=TicketResourceTest"`  
 Expected: FAIL (`Class "App\Filament\Resources\Tickets\Pages\ListTickets" not found`).
 
-- [ ] **Step 3: Implement modular `TicketResource`, `TicketsTable`, `TicketInfolist`, `TicketHeaderActions`, `ListTickets`, and `ViewTicket`**
+- [x] **Step 3: Implement modular `TicketResource`, `TicketsTable`, `TicketInfolist`, `TicketHeaderActions`, `ListTickets`, and `ViewTicket`**
 
 - Split responsibilities across `TicketResource`, `TicketsTable`, `TicketInfolist`, `TicketHeaderActions`, `ListTickets`, and `ViewTicket` (+ `resources/views/filament/resources/tickets/pages/view-ticket.blade.php`) so each class stays small and under PHPMD's 13-dependency `CouplingBetweenObjects` limit.
 - Eager-load `['customer.company', 'assignee']` in `TicketResource::getEloquentQuery()` and `['user', 'customer']` on `$record->messages()` in `ViewTicket`.
 - In `ViewTicket::submitMessage(AddStaffMessage $addStaffMessage)`: re-authorize (`addInternalNote` when `$mode === 'internal'`, else `reply`; plus `transitionStatus` if `$nextStatus !== null`), force `$nextStatus = null` whenever `$mode === 'internal'`, call `$addStaffMessage->execute(...)`, reset/refill composer state (defaulting `nextStatus` to `InProgress` only while ticket status is `Open`), refresh `$this->record`, and send a Filament success notification.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 6d changes and verification output. Wait for user OK before Task 5.
 
