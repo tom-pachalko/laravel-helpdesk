@@ -224,7 +224,7 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 
 ### 2. Domain model
 - Separate identities: `customers` (portal) vs staff `users` (`agent` | `admin`)
-- `companies`, `company_user`; tickets with nullable `company_id` (company-less visible to all agents; admin sees all)
+- `companies`, `company_user`; company membership belongs to `Customer` (`Ticket → Customer → Company`; company-less guest and unassigned-customer tickets are visible to all active agents, admin sees all)
 - `tickets`, `messages`, `attachments`, `ticket_events` (schema; writers in Impl 7)
 - Enums: status, priority, staff role; Status Transition Action + reopen (`closed` → `open`)
 - Query scopes + eager load; `preventLazyLoading` in local/testing (see § E)
@@ -252,10 +252,11 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Slices 5a–5d — plan: [`docs/superpowers/plans/2026-12-22-impl-5-customer-portal.md`](../superpowers/plans/2026-12-22-impl-5-customer-portal.md)
 
 ### 6. Company panel (Filament)
-- Queue resource: filters, assignment, status/priority via workflow Action
-- Message thread
-- Manage agents (seed: one company)
-- Admin-only customer → company assignment: syncs `company_id` across all of that customer's tickets and clears an `assignee_id` that is no longer valid for the new company (not available in the customer portal)
+- **Filament v5** (`/admin`, `web` guard, `User implements FilamentUser` + `EnsureActiveStaffUser`, `users.is_active` offboarding flag)
+- `TicketResource`: company-scoped queue (`ListTickets` with lifecycle/status/priority/company/assignee filters + quick *Assign to me*) and workflow `ViewTicket` (public reply with optional `TransitionTicketStatus`, internal notes, *Assign*, *Change status*, *Change priority*; no raw `EditTicket`)
+- `CustomerResource`: read-only company-scoped directory for `Agent`; `Admin` assigns `customer.company_id` (`AssignCustomerCompany`, automatically clearing incompatible `tickets.assignee_id`)
+- `CompanyResource` & `UserResource` (`Staff`): Admin-only CRUD, `SyncCompanyAgents` / `SyncAgentCompanies` (clearing orphaned `assignee_id` on detachment, demotion, or deactivation), self-protection, and message-safe `UserPolicy::delete`
+- Slices 6a–6e — plan: [`docs/superpowers/plans/2026-12-23-impl-6-filament-panel.md`](../superpowers/plans/2026-12-23-impl-6-filament-panel.md)
 
 ### 7. Attachments, mail, events
 - Private disk uploads; authorized/token downloads

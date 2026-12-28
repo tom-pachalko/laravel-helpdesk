@@ -669,7 +669,7 @@ Summarize Slice 6d changes and verification output. Wait for user OK before Task
   - `CompanyResource` (`/admin/companies`, Admin-only CRUD + `agentIds` sync)
   - `UserResource` (`/admin/users`, `Staff` label, Admin-only CRUD + `is_active` + `companyIds` sync + self-protection & message-safe delete)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Filament/CustomerCompanyStaffResourcesTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Filament/CustomerCompanyStaffResourcesTest.php`**
 
 ```php
 <?php
@@ -821,23 +821,23 @@ it('lets admin manage companies and staff, clears assignees on detachment or dea
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=CustomerCompanyStaffResourcesTest"`  
 Expected: FAIL (`Class "App\Filament\Resources\Customers\Pages\ListCustomers" not found`).
 
-- [ ] **Step 3: Implement `CustomerResource`, `CompanyResource`, `UserResource`, and sync `docs/plans/helpdesk.md`**
+- [x] **Step 3: Implement `CustomerResource`, `CompanyResource`, `UserResource`, and sync `docs/plans/helpdesk.md`**
 
 - Implement modular `CustomerResource` (`CustomersTable`, `ListCustomers` with `assignCompany` table action calling `AssignCustomerCompany`).
 - Implement modular `CompanyResource` (`CompanyForm`, `CompaniesTable`, `ListCompanies`, `CreateCompany`, `EditCompany` calling `SyncCompanyAgents`).
 - Implement modular `UserResource` (`Staff` navigation label, `UserForm`, `UsersTable`, `ListUsers`, `CreateUser`, `EditUser` normalizing `email`, protecting self `role` / `is_active` / `delete`, calling `SyncAgentCompanies`, and hiding/authorizing `DeleteAction` via `UserPolicy::delete`).
 - Update `docs/plans/helpdesk.md` (§ B.2, § B.5, § B.6) to document normalized `Ticket → Customer → Company` ownership, `users.is_active`, the 4 Filament v5 resources, and link to `docs/superpowers/plans/2026-12-23-impl-6-filament-panel.md`.
 
-- [ ] **Step 4: Run full test suite and QA gate**
+- [x] **Step 4: Run full test suite and QA gate**
 
 Run: `make test && make qa`  
 Expected: PASS (full Pest suite green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Final checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Final checkpoint — stop for user review and optional commit**
 
 Summarize Slice 6e and overall Impl 6 completion (followed by final code review and manual browser check notes). Wait for user OK.
