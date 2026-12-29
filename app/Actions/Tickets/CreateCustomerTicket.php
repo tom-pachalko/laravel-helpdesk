@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Actions\Attachments\StoreMessageAttachments;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
@@ -12,9 +13,18 @@ use Illuminate\Support\Facades\DB;
 
 class CreateCustomerTicket
 {
-    public function execute(Customer $customer, string $subject, string $body): Ticket
-    {
-        return DB::transaction(function () use ($customer, $subject, $body): Ticket {
+    public function __construct(private readonly StoreMessageAttachments $storeMessageAttachments) {}
+
+    /**
+     * @param  array<int|string, mixed>  $attachments
+     */
+    public function execute(
+        Customer $customer,
+        string $subject,
+        string $body,
+        array $attachments = [],
+    ): Ticket {
+        return DB::transaction(function () use ($customer, $subject, $body, $attachments): Ticket {
             $ticket = Ticket::query()->create([
                 'customer_id' => $customer->id,
                 'assignee_id' => null,
@@ -25,13 +35,15 @@ class CreateCustomerTicket
                 'requester_email' => EmailAddress::normalize($customer->email),
             ]);
 
-            Message::query()->create([
+            $message = Message::query()->create([
                 'ticket_id' => $ticket->id,
                 'customer_id' => $customer->id,
                 'user_id' => null,
                 'body' => trim($body),
                 'is_internal' => false,
             ]);
+
+            $this->storeMessageAttachments->execute($message, $attachments);
 
             return $ticket;
         });

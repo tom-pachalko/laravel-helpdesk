@@ -21,6 +21,10 @@ class AttachmentPolicy
             return false;
         }
 
+        if ($attachment->message_id !== null && $attachment->message?->ticket_id !== $attachment->ticket_id) {
+            return false;
+        }
+
         if ($actor instanceof Customer && $attachment->message?->is_internal === true) {
             return false;
         }

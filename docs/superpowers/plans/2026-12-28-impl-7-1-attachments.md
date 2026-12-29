@@ -68,7 +68,7 @@
   - `AddCustomerReply::execute(Customer $customer, Ticket $ticket, string $body, array $attachments = []): Message`
   - `AddStaffMessage::execute(User $staff, Ticket $ticket, string $body, bool $isInternal, ?TicketStatus $nextStatus = null, array $attachments = []): Message`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Attachments/StoreMessageAttachmentsTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Attachments/StoreMessageAttachmentsTest.php`**
 
 ```php
 <?php
@@ -177,24 +177,24 @@ it('denies AttachmentPolicy access when message belongs to a different ticket', 
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=StoreMessageAttachmentsTest"`  
 Expected: FAIL (`Class "App\Support\AttachmentUploadRules" not found`).
 
-- [ ] **Step 3: Implement `50-uploads.ini`, `AttachmentUploadRules`, `StoreMessageAttachments`, `AttachmentPolicy` guard, and Action updates**
+- [x] **Step 3: Implement `50-uploads.ini`, `AttachmentUploadRules`, `StoreMessageAttachments`, `AttachmentPolicy` guard, and Action updates**
 
 - Create `docker/php/conf.d/50-uploads.ini` (`upload_max_filesize = 16M`, `post_max_size = 32M`, `max_file_uploads = 10`).
 - Create `app/Support/AttachmentUploadRules.php` and `app/Actions/Attachments/StoreMessageAttachments.php` per Spec § 2 (filter `array_values(array_filter($files, static fn (mixed $item): bool => $item instanceof UploadedFile))` so UUID-keyed arrays from Filament `FileUpload` work seamlessly alongside Livewire arrays).
 - Update `app/Policies/AttachmentPolicy.php` to reject `$attachment->message_id !== null && $attachment->message?->ticket_id !== $attachment->ticket_id`.
 - Inject `StoreMessageAttachments` into `CreateCustomerTicket`, `AddCustomerReply`, and `AddStaffMessage`, accepting `array $attachments = []` and calling `$this->storeMessageAttachments->execute($message, $attachments)` as the **final step** inside each `DB::transaction` closure (after any status transition / `$ticket->touch()`).
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.1a changes and verification output. Wait for user OK before Task 2.
 
