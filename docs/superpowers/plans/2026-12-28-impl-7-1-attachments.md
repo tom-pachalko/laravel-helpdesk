@@ -214,7 +214,7 @@ Summarize Slice 7.1a changes and verification output. Wait for user OK before Ta
   - Route `portal.attachments.download` (`GET /portal/attachments/{attachment}`, `['auth:customer', 'verified']`)
   - Route `staff.attachments.download` (`GET /admin/attachments/{attachment}/download`, `PanelMiddleware::auth()`)
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Attachments/AttachmentDownloadTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Attachments/AttachmentDownloadTest.php`**
 
 ```php
 <?php
@@ -325,23 +325,23 @@ it('serves public and internal attachments to authorized active staff, blocks ot
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=AttachmentDownloadTest"`  
 Expected: FAIL (`Route [portal.attachments.download] not defined`).
 
-- [ ] **Step 3: Implement `AttachmentDownloadController` and register customer & staff download routes**
+- [x] **Step 3: Implement `AttachmentDownloadController` and register customer & staff download routes**
 
 - Create `app/Http/Controllers/AttachmentDownloadController.php` with `customer(Request $request, Attachment $attachment): StreamedResponse`, `staff(Request $request, Attachment $attachment): StreamedResponse`, and `streamDownload(Attachment $attachment): StreamedResponse` per Spec § 3.
 - Register `Route::get('portal/attachments/{attachment}', [AttachmentDownloadController::class, 'customer'])->name('portal.attachments.download');` in `routes/customer_portal.php`.
 - Register `Route::middleware(PanelMiddleware::auth())->get('/admin/attachments/{attachment}/download', [AttachmentDownloadController::class, 'staff'])->name('staff.attachments.download');` in `routes/web.php`.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.1b changes and verification output. Wait for user OK before Task 3.
 
