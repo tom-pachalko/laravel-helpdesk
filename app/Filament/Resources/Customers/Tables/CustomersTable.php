@@ -71,10 +71,11 @@ class CustomersTable
                             ->options(static fn (): array => Company::query()->orderBy('name')->pluck('name', 'id')->all()),
                     ])
                     ->action(static function (Customer $record, array $data, AssignCustomerCompany $assignCustomerCompany): void {
+                        $staff = auth('web')->user();
                         $companyId = $data['company_id'] ?? null;
                         $company = filled($companyId) ? Company::query()->findOrFail((int) $companyId) : null;
 
-                        $assignCustomerCompany->execute($record, $company);
+                        $assignCustomerCompany->execute($record, $company, $staff instanceof User ? $staff : null);
 
                         Notification::make()
                             ->success()

@@ -83,7 +83,7 @@ class TicketsTable
                         $staff = auth('web')->user();
                         abort_unless($staff instanceof User, 403);
 
-                        $assignTicket->execute($record, $staff);
+                        $assignTicket->execute($record, $staff, $staff);
 
                         Notification::make()
                             ->success()

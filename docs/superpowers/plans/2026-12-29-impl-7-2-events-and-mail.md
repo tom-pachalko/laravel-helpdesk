@@ -91,7 +91,7 @@
   - `SyncAgentCompanies::execute(User $staff, array $companyIds, ?User $actor = null): User`
   - `SyncCompanyAgents::execute(Company $company, array $agentIds, ?User $actor = null): Company`
 
-- [ ] **Step 1: Write the failing audit tests in `tests/Feature/Domain/RecordTicketEventsTest.php` and update `tests/Feature/Domain/TransitionTicketStatusTest.php` & `tests/Feature/Guest/CreateGuestTicketTest.php`**
+- [x] **Step 1: Write the failing audit tests in `tests/Feature/Domain/RecordTicketEventsTest.php` and update `tests/Feature/Domain/TransitionTicketStatusTest.php` & `tests/Feature/Guest/CreateGuestTicketTest.php`**
 
 In `tests/Feature/Domain/TransitionTicketStatusTest.php`, replace `it('does not write ticket events yet', ...)` with `it('records a status_changed ticket event with from, to, and source payload', ...)` asserting 1 `TicketEvent` with `type === TicketEventType::StatusChanged` and `payload` matching `from: 'open'`, `to: 'in_progress'`, `source: 'standalone'`.
 
@@ -280,12 +280,12 @@ it('records unassignment ticket_events when company or agent scope changes clear
 });
 ```
 
-- [ ] **Step 2: Run the targeted tests to verify RED**
+- [x] **Step 2: Run the targeted tests to verify RED**
 
 Run: `make artisan cmd="test tests/Feature/Domain/RecordTicketEventsTest.php tests/Feature/Domain/TransitionTicketStatusTest.php tests/Feature/Guest/CreateGuestTicketTest.php"`
 Expected: FAIL (`App\Enums\TicketEventType` not found).
 
-- [ ] **Step 3: Implement `TicketEventType`, `StatusTransitionSource`, `TicketEvent` presenters, `RecordTicketEvent`, Action integrations, and Filament `$actor` pass-through**
+- [x] **Step 3: Implement `TicketEventType`, `StatusTransitionSource`, `TicketEvent` presenters, `RecordTicketEvent`, Action integrations, and Filament `$actor` pass-through**
 
 - `app/Enums/TicketEventType.php`: backed `string` enum with the 8 cases and `label(): string` from the spec.
 - `app/Enums/StatusTransitionSource.php`: backed `string` enum (`Standalone = 'standalone'`, `StaffReply = 'staff_reply'`, `CustomerReply = 'customer_reply'`).
@@ -303,12 +303,12 @@ Expected: FAIL (`App\Enums\TicketEventType` not found).
   - `AssignCustomerCompany`, `SyncAgentCompanies`, `SyncCompanyAgents` (accept optional `?User $actor = null`; before clearing `assignee_id` on incompatible tickets, load affected tickets with `assignee:id,name`, update `assignee_id => null`, and record `Assigned` with `to_assignee_id: null`, `to_assignee_name: null`, and `reason`).
 - Update Filament call sites (`TicketHeaderActions`, `TicketsTable`, `CustomersTable`, `CreateCompany`, `EditCompany`, `CreateUser`, `EditUser`) to pass `$staff = auth('web')->user(); $actor = $staff instanceof User ? $staff : null;` into those Actions.
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.2a changes and verification output. Wait for user OK before Task 2.
 
@@ -608,12 +608,12 @@ Expected: FAIL (`TicketCreatedMail` not queued / class not found).
 - Create the 5 Mailable classes in `app/Mail/` (`extends Mailable implements ShouldQueue, ShouldQueueAfterCommit`, `#[DeleteWhenMissingModels]`, using `Queueable`, `SerializesModels`), calling `loadMissing(...)` inside `content()` (`['customer']` / `['attachments']`) and rendering Markdown templates in `resources/views/mail/tickets/{created,staff-replied,status-changed,assigned,customer-replied}.blade.php` (including the guest claim-expiry note linking to `route('portal.home')` whenever `$link->trackingCode !== null`).
 - Create the 5 auto-discovered Listeners in `app/Listeners/` enforcing Variant A conditions and calling `Mail::to($recipientEmail)->queue(new ...Mail(...))`. Do **not** register manual listeners in `AppServiceProvider`.
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (all tests green, including all 90+ existing feature tests running synchronously against `MAIL_MAILER=array` under `Model::preventLazyLoading()`; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.2b changes and verification output. Wait for user OK before Task 3.
 
@@ -719,7 +719,7 @@ Expected: FAIL (`Activity` / `Ticket created` not rendered on `ViewTicket`).
 - In `resources/views/filament/resources/tickets/pages/view-ticket.blade.php`, beneath the reply `<form>`, add `<x-filament::section heading="Activity">` iterating `$this->ticketEvents()` (`wire:key="ticket-event-{{ $event->id }}"`) with `$event->summary()`, `$event->actorLabel()`, and `$event->created_at?->format('M j, Y H:i')`, with `@empty` fallback `"No activity recorded yet."`.
 - In `docs/plans/helpdesk.md`, update § B.7 bullet `7.2 Mail & ticket_events` to summarize the delivered `TicketEventType` audit log, `ViewTicket` Activity timeline, after-commit Domain Events + queued Redis Mailables (`make queue-work` → Mailpit), and link [`docs/superpowers/plans/2026-12-29-impl-7-2-events-and-mail.md`](../superpowers/plans/2026-12-29-impl-7-2-events-and-mail.md).
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).

@@ -43,6 +43,7 @@ class CreateUser extends CreateRecord
     {
         /** @var User $staff */
         $staff = $this->getRecord();
-        app(SyncAgentCompanies::class)->execute($staff, $this->companyIds);
+        $actor = auth('web')->user();
+        app(SyncAgentCompanies::class)->execute($staff, $this->companyIds, $actor instanceof User ? $actor : null);
     }
 }

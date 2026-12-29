@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Companies\Pages;
 use App\Actions\Staff\SyncCompanyAgents;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Models\Company;
+use App\Models\User;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateCompany extends CreateRecord
@@ -33,6 +34,7 @@ class CreateCompany extends CreateRecord
     {
         /** @var Company $company */
         $company = $this->getRecord();
-        app(SyncCompanyAgents::class)->execute($company, $this->agentIds);
+        $staff = auth('web')->user();
+        app(SyncCompanyAgents::class)->execute($company, $this->agentIds, $staff instanceof User ? $staff : null);
     }
 }

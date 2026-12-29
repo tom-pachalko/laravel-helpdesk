@@ -3,6 +3,8 @@
 namespace App\Actions\Tickets;
 
 use App\Actions\Attachments\StoreMessageAttachments;
+use App\Enums\StatusTransitionSource;
+use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
 use App\Models\Message;
@@ -14,6 +16,7 @@ class AddCustomerReply
     public function __construct(
         private readonly TransitionTicketStatus $transitionTicketStatus,
         private readonly StoreMessageAttachments $storeMessageAttachments,
+        private readonly RecordTicketEvent $recordTicketEvent,
     ) {}
 
     /**
@@ -34,6 +37,16 @@ class AddCustomerReply
                 'is_internal' => false,
             ]);
 
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::CustomerReplied,
+                actor: $customer,
+                payload: [
+                    'message_id' => $message->id,
+                    'attachments_count' => count($attachments),
+                ],
+            );
+
             $target = match ($ticket->status) {
                 TicketStatus::WaitingCustomer, TicketStatus::Resolved => TicketStatus::InProgress,
                 TicketStatus::Closed => TicketStatus::Open,
@@ -41,7 +54,12 @@ class AddCustomerReply
             };
 
             if ($target !== null) {
-                $this->transitionTicketStatus->execute($ticket, $target);
+                $this->transitionTicketStatus->execute(
+                    ticket: $ticket,
+                    to: $target,
+                    actor: $customer,
+                    source: StatusTransitionSource::CustomerReply,
+                );
             } else {
                 $ticket->touch();
             }

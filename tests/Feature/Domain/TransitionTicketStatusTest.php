@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Tickets\TransitionTicketStatus;
+use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
 use App\Exceptions\InvalidTicketStatusTransition;
 use App\Models\Ticket;
@@ -28,10 +29,16 @@ it('rejects illegal transitions', function () {
     app(TransitionTicketStatus::class)->execute($ticket, TicketStatus::Resolved);
 })->throws(InvalidTicketStatusTransition::class);
 
-it('does not write ticket events yet', function () {
+it('records a status_changed ticket event with from, to, and source payload', function () {
     $ticket = Ticket::factory()->create(['status' => TicketStatus::Open]);
 
     app(TransitionTicketStatus::class)->execute($ticket, TicketStatus::InProgress);
 
-    expect(TicketEvent::query()->count())->toBe(0);
+    $event = TicketEvent::query()->sole();
+
+    expect($event->ticket_id)->toBe($ticket->id)
+        ->and($event->type)->toBe(TicketEventType::StatusChanged)
+        ->and($event->payload['from'])->toBe('open')
+        ->and($event->payload['to'])->toBe('in_progress')
+        ->and($event->payload['source'])->toBe('standalone');
 });

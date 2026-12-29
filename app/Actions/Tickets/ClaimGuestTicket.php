@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\TicketEventType;
 use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class ClaimGuestTicket
 {
+    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+
     public function canClaim(Customer $customer, Ticket $ticket): bool
     {
         return $customer->hasVerifiedEmail()
@@ -36,7 +39,11 @@ class ClaimGuestTicket
                 return null;
             }
 
-            $assigneeId = $ticket->assignee_id;
+            $previousAssigneeId = $ticket->assignee_id;
+            $previousAssigneeName = $previousAssigneeId !== null
+                ? User::query()->whereKey($previousAssigneeId)->value('name')
+                : null;
+            $assigneeId = $previousAssigneeId;
 
             if ($assigneeId !== null
                 && ! User::query()->eligibleAssigneesFor($customer->company_id)->whereKey($assigneeId)->exists()) {
@@ -48,6 +55,27 @@ class ClaimGuestTicket
                 'assignee_id' => $assigneeId,
                 'tracking_token' => null,
             ]);
+
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::Claimed,
+                actor: $customer,
+            );
+
+            if ($previousAssigneeId !== null && $assigneeId === null) {
+                $this->recordTicketEvent->execute(
+                    ticket: $ticket,
+                    type: TicketEventType::Assigned,
+                    actor: $customer,
+                    payload: [
+                        'from_assignee_id' => $previousAssigneeId,
+                        'from_assignee_name' => is_string($previousAssigneeName) ? $previousAssigneeName : null,
+                        'to_assignee_id' => null,
+                        'to_assignee_name' => null,
+                        'reason' => 'company_scope_mismatch',
+                    ],
+                );
+            }
 
             return $ticket->refresh();
         });
