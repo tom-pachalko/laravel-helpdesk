@@ -20,7 +20,7 @@ class GuestTicketTrackingController extends Controller
 
         $messages = $ticket->messages()
             ->where('is_internal', false)
-            ->with(['user', 'customer'])
+            ->with(['user', 'customer', 'attachments'])
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();

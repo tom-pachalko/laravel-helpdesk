@@ -37,6 +37,22 @@
                     </div>
 
                     <p class="text-sm text-gray-700 dark:text-gray-200 whitespace-pre-line">{{ $message->body }}</p>
+
+                    @if ($message->attachments->isNotEmpty())
+                        <ul class="pt-1 flex flex-wrap gap-2">
+                            @foreach ($message->attachments as $attachment)
+                                <li wire:key="staff-attachment-{{ $attachment->id }}">
+                                    <a
+                                        href="{{ route('staff.attachments.download', $attachment) }}"
+                                        class="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10"
+                                    >
+                                        <span>{{ $attachment->original_name }}</span>
+                                        <span class="text-gray-400">({{ \App\Support\AttachmentUploadRules::formatBytes($attachment->size) }})</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </article>
             @empty
                 <p class="text-sm text-gray-500 dark:text-gray-400">No messages yet.</p>

@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Tickets\Schemas;
 
 use App\Actions\Tickets\TransitionTicketStatus;
 use App\Models\Ticket;
+use App\Support\AttachmentUploadRules;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,6 +42,15 @@ class TicketReplyForm
                             ->placeholder(static fn (): string => 'Keep current status ('.$ticket->status->label().')')
                             ->options(static fn (): array => self::allowedStatusOptions($ticket))
                             ->visible(static fn (Get $get): bool => ($get('mode') ?? 'public') === 'public'),
+                        FileUpload::make('attachments')
+                            ->label('Attachments')
+                            ->multiple()
+                            ->storeFiles(false)
+                            ->maxFiles(AttachmentUploadRules::MAX_FILES)
+                            ->maxSize(AttachmentUploadRules::MAX_FILE_SIZE_KB)
+                            ->acceptedFileTypes(AttachmentUploadRules::ACCEPTED_MIME_TYPES)
+                            ->rules(AttachmentUploadRules::fileRules())
+                            ->helperText('Up to 5 files (max 10 MB each): JPG, PNG, WebP, GIF, PDF, TXT, LOG, CSV, ZIP.'),
                     ]),
             ]);
     }
