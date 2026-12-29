@@ -631,7 +631,7 @@ Summarize Slice 7.2b changes and verification output. Wait for user OK before Ta
 - Consumes: `Ticket::events()`, `TicketEvent::summary()`, `TicketEvent::actorLabel()` (Task 1)
 - Produces: `ViewTicket::ticketEvents(): Collection` (`Collection<int, \App\Models\TicketEvent>`, zero new `use` imports in `ViewTicket.php`) and `<x-filament::section heading="Activity">` in `view-ticket.blade.php`
 
-- [ ] **Step 1: Write the failing Filament Activity timeline test in `tests/Feature/Filament/TicketActivityTimelineTest.php`**
+- [x] **Step 1: Write the failing Filament Activity timeline test in `tests/Feature/Filament/TicketActivityTimelineTest.php`**
 
 ```php
 <?php
@@ -707,12 +707,12 @@ it('renders chronological ticket activity on Filament ViewTicket across live hea
 });
 ```
 
-- [ ] **Step 2: Run the targeted Filament test to verify RED**
+- [x] **Step 2: Run the targeted Filament test to verify RED**
 
 Run: `make artisan cmd="test tests/Feature/Filament/TicketActivityTimelineTest.php"`
 Expected: FAIL (`Activity` / `Ticket created` not rendered on `ViewTicket`).
 
-- [ ] **Step 3: Implement `ViewTicket::ticketEvents()`, render the `Activity` section in `view-ticket.blade.php`, and sync `docs/plans/helpdesk.md`**
+- [x] **Step 3: Implement `ViewTicket::ticketEvents()`, render the `Activity` section in `view-ticket.blade.php`, and sync `docs/plans/helpdesk.md`**
 
 - In `app/Filament/Resources/Tickets/Pages/ViewTicket.php` (adding **zero** new `use` statements so PHPMD `CouplingBetweenObjects` stays at 13):
   - Add `/** @return Collection<int, \App\Models\TicketEvent> */ public function ticketEvents(): Collection` returning `$this->ticketRecord()->events()->with('user')->orderBy('created_at')->orderBy('id')->get();`.
@@ -724,6 +724,6 @@ Expected: FAIL (`Activity` / `Ticket created` not rendered on `ViewTicket`).
 Run: `make test && make qa`
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for final review and Senior Code Reviewer pass**
+- [x] **Step 5: Checkpoint — stop for final review and Senior Code Reviewer pass**
 
 Summarize Slice 7.2c changes, run the Senior Code Reviewer subagent pass across Impl 7.2, and present final status for user review and optional commit.
