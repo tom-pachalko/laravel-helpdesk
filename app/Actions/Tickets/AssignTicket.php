@@ -4,6 +4,7 @@ namespace App\Actions\Tickets;
 
 use App\Enums\Role;
 use App\Enums\TicketEventType;
+use App\Events\TicketAssigned;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +63,11 @@ class AssignTicket
                 ],
             );
 
-            return $ticket->refresh();
+            $updated = $ticket->refresh();
+
+            TicketAssigned::dispatch($updated, $assignee, $actor);
+
+            return $updated;
         });
     }
 

@@ -6,6 +6,7 @@ use App\Actions\Attachments\StoreMessageAttachments;
 use App\Enums\StatusTransitionSource;
 use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
+use App\Events\StaffRepliedToTicket;
 use App\Models\Message;
 use App\Models\Ticket;
 use App\Models\User;
@@ -54,6 +55,8 @@ class AddStaffMessage
                 ],
             );
 
+            $previousStatus = $ticket->status;
+
             if (! $isInternal && $nextStatus !== null && $nextStatus !== $ticket->status) {
                 $this->transitionTicketStatus->execute(
                     ticket: $ticket,
@@ -66,6 +69,18 @@ class AddStaffMessage
             }
 
             $this->storeMessageAttachments->execute($message, $attachments);
+
+            if (! $isInternal) {
+                $updatedTicket = $ticket->refresh();
+
+                StaffRepliedToTicket::dispatch(
+                    $updatedTicket,
+                    $message,
+                    $staff,
+                    $previousStatus,
+                    $updatedTicket->status,
+                );
+            }
 
             return $message;
         });

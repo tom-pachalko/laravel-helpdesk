@@ -363,7 +363,7 @@ Summarize Slice 7.2a changes and verification output. Wait for user OK before Ta
     - `TicketAssignedMail(public Ticket $ticket, public User $assignee, public ?User $actor)`
     - `CustomerRepliedToTicketMail(public Ticket $ticket, public Message $message, public Customer $customer)`
 
-- [ ] **Step 1: Write the failing notification & Mailable tests in `tests/Feature/Mail/TicketMailNotificationsTest.php`**
+- [x] **Step 1: Write the failing notification & Mailable tests in `tests/Feature/Mail/TicketMailNotificationsTest.php`**
 
 ```php
 <?php
@@ -595,12 +595,12 @@ it('dispatches zero queued emails when an outer database transaction rolls back'
 });
 ```
 
-- [ ] **Step 2: Run the targeted mail test to verify RED**
+- [x] **Step 2: Run the targeted mail test to verify RED**
 
 Run: `make artisan cmd="test tests/Feature/Mail/TicketMailNotificationsTest.php"`
 Expected: FAIL (`TicketCreatedMail` not queued / class not found).
 
-- [ ] **Step 3: Implement `TicketNotificationLink`, Domain Events (`ShouldDispatchAfterCommit`), Mailables (`ShouldQueue`, `ShouldQueueAfterCommit`, `#[DeleteWhenMissingModels]`), Markdown views, auto-discovered Listeners, and Action event dispatching**
+- [x] **Step 3: Implement `TicketNotificationLink`, Domain Events (`ShouldDispatchAfterCommit`), Mailables (`ShouldQueue`, `ShouldQueueAfterCommit`, `#[DeleteWhenMissingModels]`), Markdown views, auto-discovered Listeners, and Action event dispatching**
 
 - `app/Support/TicketNotificationLink.php`: implement `forRequester(Ticket $ticket): self` (`portal.tickets.show` when `$ticket->customer_id !== null`, signed `tickets.track` + `$ticket->tracking_token` when `$ticket->tracking_token !== null`, fallback `tickets.track.lookup`) and `forStaff(Ticket $ticket): string` (`url("/admin/tickets/{$ticket->id}")`).
 - Create the 5 Event classes in `app/Events/` (`implements ShouldDispatchAfterCommit`, using `Dispatchable`, `SerializesModels`).

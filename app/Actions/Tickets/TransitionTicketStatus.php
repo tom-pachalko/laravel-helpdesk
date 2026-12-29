@@ -5,6 +5,7 @@ namespace App\Actions\Tickets;
 use App\Enums\StatusTransitionSource;
 use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
+use App\Events\TicketStatusChanged;
 use App\Exceptions\InvalidTicketStatusTransition;
 use App\Models\Customer;
 use App\Models\Ticket;
@@ -42,7 +43,17 @@ class TransitionTicketStatus
                 ],
             );
 
-            return $ticket->refresh();
+            $updated = $ticket->refresh();
+
+            TicketStatusChanged::dispatch(
+                $updated,
+                $from,
+                $to,
+                $actor instanceof User ? $actor : null,
+                $source,
+            );
+
+            return $updated;
         });
     }
 

@@ -6,6 +6,7 @@ use App\Actions\Attachments\StoreMessageAttachments;
 use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Events\TicketCreated;
 use App\Models\Customer;
 use App\Models\Message;
 use App\Models\Ticket;
@@ -58,6 +59,8 @@ class CreateCustomerTicket
                     'attachments_count' => count($attachments),
                 ],
             );
+
+            TicketCreated::dispatch($ticket);
 
             return $ticket;
         });

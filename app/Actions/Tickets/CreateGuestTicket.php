@@ -5,6 +5,7 @@ namespace App\Actions\Tickets;
 use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Events\TicketCreated;
 use App\Models\Message;
 use App\Models\Ticket;
 use App\Support\EmailAddress;
@@ -50,6 +51,8 @@ class CreateGuestTicket
                     'message_id' => $message->id,
                 ],
             );
+
+            TicketCreated::dispatch($ticket);
 
             return $ticket;
         });

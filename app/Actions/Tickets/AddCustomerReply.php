@@ -6,6 +6,7 @@ use App\Actions\Attachments\StoreMessageAttachments;
 use App\Enums\StatusTransitionSource;
 use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
+use App\Events\CustomerRepliedToTicket;
 use App\Models\Customer;
 use App\Models\Message;
 use App\Models\Ticket;
@@ -65,6 +66,8 @@ class AddCustomerReply
             }
 
             $this->storeMessageAttachments->execute($message, $attachments);
+
+            CustomerRepliedToTicket::dispatch($ticket->refresh(), $message, $customer);
 
             return $message;
         });
