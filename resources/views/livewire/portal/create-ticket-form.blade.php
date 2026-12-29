@@ -27,6 +27,26 @@
         @enderror
     </div>
 
+    <div>
+        <label for="attachments" class="block text-sm font-medium text-slate-700 mb-1">Attachments (optional)</label>
+        <input
+            id="attachments"
+            type="file"
+            wire:model="attachments"
+            multiple
+            class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
+        >
+        <p class="mt-1 text-xs text-slate-500">
+            Up to 5 files (max 10 MB each): JPG, PNG, WebP, GIF, PDF, TXT, LOG, CSV, ZIP.
+        </p>
+        @error('attachments')
+            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+        @enderror
+        @error('attachments.*')
+            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="pt-2">
         <button
             type="submit"

@@ -5,19 +5,29 @@ namespace App\Livewire\Portal;
 use App\Actions\Tickets\AddCustomerReply;
 use App\Models\Customer;
 use App\Models\Ticket;
+use App\Support\AttachmentUploadRules;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class TicketThread extends Component
 {
+    use WithFileUploads;
+
     #[Locked]
     public Ticket $ticket;
 
     public string $body = '';
+
+    /**
+     * @var array<int, UploadedFile>
+     */
+    public array $attachments = [];
 
     public function mount(Ticket $ticket): void
     {
@@ -32,6 +42,8 @@ class TicketThread extends Component
     {
         return [
             'body' => ['required', 'string', 'max:5000'],
+            'attachments' => AttachmentUploadRules::arrayRules(),
+            'attachments.*' => AttachmentUploadRules::fileRules(),
         ];
     }
 
@@ -42,6 +54,7 @@ class TicketThread extends Component
     {
         return [
             'body' => 'reply',
+            'attachments.*' => 'attachment',
         ];
     }
 
@@ -65,9 +78,15 @@ class TicketThread extends Component
 
         RateLimiter::hit($key, 60);
 
-        $addCustomerReply->execute($customer, $this->ticket, $validated['body']);
+        $addCustomerReply->execute(
+            $customer,
+            $this->ticket,
+            $validated['body'],
+            array_values($this->attachments),
+        );
 
         $this->body = '';
+        $this->attachments = [];
         $this->ticket->refresh();
     }
 
@@ -77,7 +96,7 @@ class TicketThread extends Component
 
         $messages = $this->ticket->messages()
             ->where('is_internal', false)
-            ->with(['user', 'customer'])
+            ->with(['user', 'customer', 'attachments'])
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();

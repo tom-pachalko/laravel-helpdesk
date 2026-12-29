@@ -56,6 +56,20 @@
                     </div>
 
                     <p class="text-sm text-slate-700 whitespace-pre-line">{{ $message->body }}</p>
+
+                    @if ($message->attachments->isNotEmpty())
+                        <div class="mt-3 space-y-1.5">
+                            <ul class="flex flex-wrap gap-2">
+                                @foreach ($message->attachments as $attachment)
+                                    <li class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700">
+                                        <span>{{ $attachment->original_name }}</span>
+                                        <span class="text-slate-400">({{ \App\Support\AttachmentUploadRules::formatBytes($attachment->size) }})</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <p class="text-xs text-slate-500">Sign in and claim this ticket to download or upload attachments.</p>
+                        </div>
+                    @endif
                 </article>
             @empty
                 <p class="text-sm text-slate-500">No messages yet.</p>

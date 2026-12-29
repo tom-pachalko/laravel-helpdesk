@@ -5,17 +5,27 @@ namespace App\Livewire\Portal;
 use App\Actions\Tickets\CreateCustomerTicket;
 use App\Models\Customer;
 use App\Models\Ticket;
+use App\Support\AttachmentUploadRules;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class CreateTicketForm extends Component
 {
+    use WithFileUploads;
+
     public string $subject = '';
 
     public string $body = '';
+
+    /**
+     * @var array<int, UploadedFile>
+     */
+    public array $attachments = [];
 
     /**
      * @return array<string, list<string>>
@@ -25,6 +35,18 @@ class CreateTicketForm extends Component
         return [
             'subject' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:5000'],
+            'attachments' => AttachmentUploadRules::arrayRules(),
+            'attachments.*' => AttachmentUploadRules::fileRules(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function validationAttributes(): array
+    {
+        return [
+            'attachments.*' => 'attachment',
         ];
     }
 
@@ -53,7 +75,12 @@ class CreateTicketForm extends Component
 
         RateLimiter::hit($key, 60);
 
-        $ticket = $createCustomerTicket->execute($customer, $validated['subject'], $validated['body']);
+        $ticket = $createCustomerTicket->execute(
+            $customer,
+            $validated['subject'],
+            $validated['body'],
+            array_values($this->attachments),
+        );
 
         session()->flash('status', 'Your ticket has been created.');
 

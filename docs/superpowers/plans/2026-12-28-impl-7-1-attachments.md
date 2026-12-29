@@ -365,7 +365,7 @@ Summarize Slice 7.1b changes and verification output. Wait for user OK before Ta
   - `TicketThread::$attachments` (`WithFileUploads`) + eager-loaded message `attachments` download links
   - `GuestTicketTrackingController` eager-loaded message `attachments` + non-clickable filename badges on `track-show.blade.php`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Attachments/PortalAndGuestAttachmentsTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Attachments/PortalAndGuestAttachmentsTest.php`**
 
 ```php
 <?php
@@ -467,24 +467,24 @@ it('displays public attachment filenames without any download link on guest trac
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=PortalAndGuestAttachmentsTest"`  
 Expected: FAIL (`CreateTicketForm` has no `attachments` property / rules).
 
-- [ ] **Step 3: Implement `WithFileUploads` on `CreateTicketForm` & `TicketThread` and update portal & guest views**
+- [x] **Step 3: Implement `WithFileUploads` on `CreateTicketForm` & `TicketThread` and update portal & guest views**
 
 - Add `WithFileUploads`, `public array $attachments = []`, `AttachmentUploadRules::arrayRules()` / `fileRules()`, `validationAttributes()`, and `$attachments` forwarding/resetting to `CreateTicketForm` and `TicketThread`.
 - Eager-load `['user', 'customer', 'attachments']` in `TicketThread::render()` and `GuestTicketTrackingController::show()`.
 - Update `create-ticket-form.blade.php` and `ticket-thread.blade.php` with file inputs, error messages, and attachment download links (`route('portal.attachments.download', $attachment)` + `AttachmentUploadRules::formatBytes($attachment->size)`).
 - Update `resources/views/guest/track-show.blade.php` to display non-clickable public attachment filenames + formatted sizes and the *"Sign in and claim this ticket to download or upload attachments."* notice.
 
-- [ ] **Step 4: Run full tests and QA**
+- [x] **Step 4: Run full tests and QA**
 
 Run: `make test && make qa`  
 Expected: PASS (all tests green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.1c changes and verification output. Wait for user OK before Task 4.
 
