@@ -505,7 +505,7 @@ Summarize Slice 7.1c changes and verification output. Wait for user OK before Ta
   - `FileUpload::make('attachments')` (`multiple()`, `storeFiles(false)`) in `TicketReplyForm`
   - Attachment persistence and staff download links on both public replies and internal notes in `ViewTicket`
 
-- [ ] **Step 1: Write the failing test in `tests/Feature/Attachments/FilamentTicketAttachmentsTest.php`**
+- [x] **Step 1: Write the failing test in `tests/Feature/Attachments/FilamentTicketAttachmentsTest.php`**
 
 ```php
 <?php
@@ -572,12 +572,12 @@ it('rejects disallowed attachment extensions in Filament ViewTicket without writ
 });
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `make artisan cmd="test --filter=FilamentTicketAttachmentsTest"`  
 Expected: FAIL (`diag.log` / `attachments` field not configured in `TicketReplyForm`).
 
-- [ ] **Step 3: Implement Filament `FileUpload` in `TicketReplyForm`, persistence & eager-loading in `ViewTicket`, download links in `view-ticket.blade.php`, and `docs/plans/helpdesk.md` sync**
+- [x] **Step 3: Implement Filament `FileUpload` in `TicketReplyForm`, persistence & eager-loading in `ViewTicket`, download links in `view-ticket.blade.php`, and `docs/plans/helpdesk.md` sync**
 
 - In `app/Filament/Resources/Tickets/Schemas/TicketReplyForm.php`: add `FileUpload::make('attachments')->label('Attachments')->multiple()->storeFiles(false)->maxFiles(AttachmentUploadRules::MAX_FILES)->maxSize(AttachmentUploadRules::MAX_FILE_SIZE_KB)->acceptedFileTypes(AttachmentUploadRules::ACCEPTED_MIME_TYPES)->rules(AttachmentUploadRules::fileRules())`.
 - In `app/Filament/Resources/Tickets/Pages/ViewTicket.php`:
@@ -586,11 +586,11 @@ Expected: FAIL (`diag.log` / `attachments` field not configured in `TicketReplyF
 - In `resources/views/filament/resources/tickets/pages/view-ticket.blade.php`: render attachment links (`route('staff.attachments.download', $attachment)` + `AttachmentUploadRules::formatBytes($attachment->size)`) beneath each message body.
 - In `docs/plans/helpdesk.md` § B.7: document the **7.1 (Private attachments)** + **7.2 (`ticket_events` + queued Redis mail)** split and link `docs/superpowers/plans/2026-12-28-impl-7-1-attachments.md`.
 
-- [ ] **Step 4: Run full test suite and QA gate**
+- [x] **Step 4: Run full test suite and QA gate**
 
 Run: `make test && make qa`  
 Expected: PASS (full Pest suite green; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Final checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Final checkpoint — stop for user review and optional commit**
 
 Summarize Slice 7.1d and overall Impl 7.1 completion (followed by final code review and manual browser check notes, including `docker compose restart php` / `make frontend` if testing live uploads in the browser). Wait for user OK.

@@ -259,10 +259,8 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - Slices 6a–6e — plan: [`docs/superpowers/plans/2026-12-23-impl-6-filament-panel.md`](../superpowers/plans/2026-12-23-impl-6-filament-panel.md)
 
 ### 7. Attachments, mail, events
-- Private disk uploads; authorized/token downloads
-- Mail notifications → **Redis queue** → Mailpit
-- `ticket_events` on status/key actions
-- `make queue-work`; tests use sync/fake
+- **7.1 Private attachments** — authenticated uploads in `/portal` (`CreateTicketForm`, `TicketThread`) and `/admin` (`TicketReplyForm` / `ViewTicket`, public replies & internal notes); stored on private `'local'` disk (`storage/app/private`) under UUID paths via `StoreMessageAttachments`; max 5 files / 10 MB per file (`AttachmentUploadRules`, `50-uploads.ini`); downloads served via `AttachmentDownloadController` (`AttachmentPolicy::download`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`); guest view shows public filenames only (no anonymous upload or bearer download URLs) — plan: [`docs/superpowers/plans/2026-12-28-impl-7-1-attachments.md`](../superpowers/plans/2026-12-28-impl-7-1-attachments.md)
+- **7.2 Mail & `ticket_events`** — Mail notifications → **Redis queue** → Mailpit; `ticket_events` on status/key actions; `make queue-work`; tests use sync/fake
 
 ### 8. Demo polish
 - Demo seeder + README accounts

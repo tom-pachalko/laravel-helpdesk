@@ -60,7 +60,7 @@ class ViewTicket extends ViewRecord
     {
         return $this->ticketRecord()
             ->messages()
-            ->with(['user', 'customer'])
+            ->with(['user', 'customer', 'attachments'])
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -72,11 +72,12 @@ class ViewTicket extends ViewRecord
         $ticket = $this->ticketRecord();
         $this->trimDraftBody();
 
-        /** @var array{mode?: string, body: string, nextStatus?: string|null} $validated */
+        /** @var array{mode?: string, body: string, nextStatus?: string|null, attachments?: array<int|string, mixed>} $validated */
         $validated = $this->getSchema('replyForm')->getState();
+        $attachments = is_array($validated['attachments'] ?? null) ? $validated['attachments'] : [];
 
         if (($validated['mode'] ?? 'public') === 'internal') {
-            $title = $this->postInternalNote($addStaffMessage, $staff, $ticket, $validated['body']);
+            $title = $this->postInternalNote($addStaffMessage, $staff, $ticket, $validated['body'], $attachments);
         } else {
             $title = $this->postPublicReply(
                 $addStaffMessage,
@@ -84,6 +85,7 @@ class ViewTicket extends ViewRecord
                 $ticket,
                 $validated['body'],
                 $validated['nextStatus'] ?? null,
+                $attachments,
             );
         }
 
@@ -94,30 +96,38 @@ class ViewTicket extends ViewRecord
         Notification::make()->success()->title($title)->send();
     }
 
+    /**
+     * @param  array<int|string, mixed>  $attachments
+     */
     private function postInternalNote(
         AddStaffMessage $addStaffMessage,
         User $staff,
         Ticket $ticket,
         string $body,
+        array $attachments,
     ): string {
         abort_unless($staff->can('addInternalNote', $ticket), 403);
 
-        $addStaffMessage->execute($staff, $ticket, $body, true, null);
+        $addStaffMessage->execute($staff, $ticket, $body, true, null, $attachments);
 
         return 'Internal note added.';
     }
 
+    /**
+     * @param  array<int|string, mixed>  $attachments
+     */
     private function postPublicReply(
         AddStaffMessage $addStaffMessage,
         User $staff,
         Ticket $ticket,
         string $body,
         ?string $rawStatus,
+        array $attachments,
     ): string {
         abort_unless($staff->can('reply', $ticket), 403);
 
         $nextStatus = $this->resolveNextStatus($ticket, $staff, $rawStatus);
-        $addStaffMessage->execute($staff, $ticket, $body, false, $nextStatus);
+        $addStaffMessage->execute($staff, $ticket, $body, false, $nextStatus, $attachments);
 
         return 'Reply sent.';
     }
@@ -168,6 +178,7 @@ class ViewTicket extends ViewRecord
         $this->getSchema('replyForm')->fill([
             'mode' => 'public',
             'body' => '',
+            'attachments' => [],
             'nextStatus' => $ticket->status === TicketStatus::Open
                 ? TicketStatus::InProgress->value
                 : null,
