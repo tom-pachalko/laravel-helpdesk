@@ -2,8 +2,10 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Events\TicketCreated;
 use App\Models\Message;
 use App\Models\Ticket;
 use App\Support\EmailAddress;
@@ -12,6 +14,8 @@ use Illuminate\Support\Str;
 
 class CreateGuestTicket
 {
+    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+
     public function execute(
         string $requesterName,
         string $requesterEmail,
@@ -30,13 +34,25 @@ class CreateGuestTicket
                 'tracking_token' => (string) Str::uuid(),
             ]);
 
-            Message::query()->create([
+            $message = Message::query()->create([
                 'ticket_id' => $ticket->id,
                 'customer_id' => null,
                 'user_id' => null,
                 'body' => trim($body),
                 'is_internal' => false,
             ]);
+
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::Created,
+                payload: [
+                    'actor_type' => 'guest',
+                    'actor_name' => $ticket->requester_name,
+                    'message_id' => $message->id,
+                ],
+            );
+
+            TicketCreated::dispatch($ticket);
 
             return $ticket;
         });

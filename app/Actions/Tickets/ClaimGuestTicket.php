@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\TicketEventType;
 use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\User;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class ClaimGuestTicket
 {
+    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+
     public function canClaim(Customer $customer, Ticket $ticket): bool
     {
         return $customer->hasVerifiedEmail()
@@ -36,20 +39,68 @@ class ClaimGuestTicket
                 return null;
             }
 
-            $assigneeId = $ticket->assignee_id;
-
-            if ($assigneeId !== null
-                && ! User::query()->eligibleAssigneesFor($customer->company_id)->whereKey($assigneeId)->exists()) {
-                $assigneeId = null;
-            }
-
-            $ticket->update([
-                'customer_id' => $customer->id,
-                'assignee_id' => $assigneeId,
-                'tracking_token' => null,
-            ]);
-
-            return $ticket->refresh();
+            return $this->claimLockedTicket($customer, $ticket);
         });
+    }
+
+    private function claimLockedTicket(Customer $customer, Ticket $ticket): Ticket
+    {
+        $previousAssigneeId = $ticket->assignee_id;
+        $previousAssigneeName = $this->findAssigneeName($previousAssigneeId);
+        $assigneeId = $this->resolveCompatibleAssigneeId($customer->company_id, $previousAssigneeId);
+
+        $ticket->update([
+            'customer_id' => $customer->id,
+            'assignee_id' => $assigneeId,
+            'tracking_token' => null,
+        ]);
+
+        $this->recordTicketEvent->execute(
+            ticket: $ticket,
+            type: TicketEventType::Claimed,
+            actor: $customer,
+        );
+
+        if ($previousAssigneeId !== null && $assigneeId === null) {
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::Assigned,
+                actor: $customer,
+                payload: [
+                    'from_assignee_id' => $previousAssigneeId,
+                    'from_assignee_name' => $previousAssigneeName,
+                    'to_assignee_id' => null,
+                    'to_assignee_name' => null,
+                    'reason' => 'company_scope_mismatch',
+                ],
+            );
+        }
+
+        return $ticket->refresh();
+    }
+
+    private function findAssigneeName(?int $assigneeId): ?string
+    {
+        if ($assigneeId === null) {
+            return null;
+        }
+
+        $name = User::query()->whereKey($assigneeId)->value('name');
+
+        return is_string($name) ? $name : null;
+    }
+
+    private function resolveCompatibleAssigneeId(?int $companyId, ?int $assigneeId): ?int
+    {
+        if ($assigneeId === null) {
+            return null;
+        }
+
+        $isEligible = User::query()
+            ->eligibleAssigneesFor($companyId)
+            ->whereKey($assigneeId)
+            ->exists();
+
+        return $isEligible ? $assigneeId : null;
     }
 }

@@ -3,7 +3,10 @@
 namespace App\Actions\Tickets;
 
 use App\Actions\Attachments\StoreMessageAttachments;
+use App\Enums\StatusTransitionSource;
+use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
+use App\Events\StaffRepliedToTicket;
 use App\Models\Message;
 use App\Models\Ticket;
 use App\Models\User;
@@ -15,6 +18,7 @@ class AddStaffMessage
     public function __construct(
         private readonly TransitionTicketStatus $transitionTicketStatus,
         private readonly StoreMessageAttachments $storeMessageAttachments,
+        private readonly RecordTicketEvent $recordTicketEvent,
     ) {}
 
     /**
@@ -41,13 +45,42 @@ class AddStaffMessage
                 'is_internal' => $isInternal,
             ]);
 
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: $isInternal ? TicketEventType::InternalNoteAdded : TicketEventType::StaffReplied,
+                actor: $staff,
+                payload: [
+                    'message_id' => $message->id,
+                    'attachments_count' => count($attachments),
+                ],
+            );
+
+            $previousStatus = $ticket->status;
+
             if (! $isInternal && $nextStatus !== null && $nextStatus !== $ticket->status) {
-                $this->transitionTicketStatus->execute($ticket, $nextStatus);
+                $this->transitionTicketStatus->execute(
+                    ticket: $ticket,
+                    to: $nextStatus,
+                    actor: $staff,
+                    source: StatusTransitionSource::StaffReply,
+                );
             } else {
                 $ticket->touch();
             }
 
             $this->storeMessageAttachments->execute($message, $attachments);
+
+            if (! $isInternal) {
+                $updatedTicket = $ticket->refresh();
+
+                StaffRepliedToTicket::dispatch(
+                    $updatedTicket,
+                    $message,
+                    $staff,
+                    $previousStatus,
+                    $updatedTicket->status,
+                );
+            }
 
             return $message;
         });

@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Tickets\CreateGuestTicket;
+use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Customer;
@@ -32,8 +33,15 @@ it('creates an open medium-priority company-less guest ticket with initial publi
         ->and($messages->first()->body)->toBe('Could you clarify VAT on my receipt?')
         ->and($messages->first()->is_internal)->toBeFalse()
         ->and($messages->first()->customer_id)->toBeNull()
-        ->and($messages->first()->user_id)->toBeNull()
-        ->and(TicketEvent::query()->count())->toBe(0);
+        ->and($messages->first()->user_id)->toBeNull();
+
+    $event = TicketEvent::query()->sole();
+
+    expect($event->ticket_id)->toBe($ticket->id)
+        ->and($event->type)->toBe(TicketEventType::Created)
+        ->and($event->user_id)->toBeNull()
+        ->and($event->payload['actor_type'])->toBe('guest')
+        ->and($event->payload['actor_name'])->toBe('Jane Guest');
 });
 
 it('never auto-links a guest ticket to an existing verified customer with the same email', function () {

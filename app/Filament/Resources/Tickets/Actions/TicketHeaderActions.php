@@ -55,7 +55,7 @@ class TicketHeaderActions
                 $staff = auth('web')->user();
                 abort_unless($staff instanceof User, 403);
 
-                $updated = $assignTicket->execute($ticket, $staff);
+                $updated = $assignTicket->execute($ticket, $staff, $staff);
                 $onMutated($updated);
 
                 Notification::make()->success()->title('Ticket assigned to you.')->send();
@@ -87,10 +87,11 @@ class TicketHeaderActions
                         ->all()),
             ])
             ->action(static function (array $data, AssignTicket $assignTicket) use ($ticket, $onMutated): void {
+                $staff = auth('web')->user();
                 $assigneeId = $data['assignee_id'] ?? null;
                 $assignee = filled($assigneeId) ? User::query()->findOrFail((int) $assigneeId) : null;
 
-                $updated = $assignTicket->execute($ticket, $assignee);
+                $updated = $assignTicket->execute($ticket, $assignee, $staff instanceof User ? $staff : null);
                 $onMutated($updated);
 
                 Notification::make()->success()->title('Assignee updated.')->send();
@@ -126,7 +127,12 @@ class TicketHeaderActions
                     ->required(),
             ])
             ->action(static function (array $data, TransitionTicketStatus $transition) use ($ticket, $onMutated): void {
-                $updated = $transition->execute($ticket, TicketStatus::from((string) $data['status']));
+                $staff = auth('web')->user();
+                $updated = $transition->execute(
+                    $ticket,
+                    TicketStatus::from((string) $data['status']),
+                    $staff instanceof User ? $staff : null,
+                );
                 $onMutated($updated);
 
                 Notification::make()->success()->title('Status updated.')->send();
@@ -162,7 +168,12 @@ class TicketHeaderActions
                     ->required(),
             ])
             ->action(static function (array $data, UpdateTicketPriority $updatePriority) use ($ticket, $onMutated): void {
-                $updated = $updatePriority->execute($ticket, TicketPriority::from((string) $data['priority']));
+                $staff = auth('web')->user();
+                $updated = $updatePriority->execute(
+                    $ticket,
+                    TicketPriority::from((string) $data['priority']),
+                    $staff instanceof User ? $staff : null,
+                );
                 $onMutated($updated);
 
                 Notification::make()->success()->title('Priority updated.')->send();

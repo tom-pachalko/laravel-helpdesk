@@ -9,6 +9,7 @@ use App\Filament\Resources\Tickets\Schemas\TicketReplyForm;
 use App\Filament\Resources\Tickets\TicketResource;
 use App\Models\Message;
 use App\Models\Ticket;
+use App\Models\TicketEvent;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -61,6 +62,19 @@ class ViewTicket extends ViewRecord
         return $this->ticketRecord()
             ->messages()
             ->with(['user', 'customer', 'attachments'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, TicketEvent>
+     */
+    public function ticketEvents(): Collection
+    {
+        return $this->ticketRecord()
+            ->events()
+            ->with('user')
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();

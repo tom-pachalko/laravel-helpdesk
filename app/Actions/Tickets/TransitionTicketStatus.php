@@ -2,16 +2,27 @@
 
 namespace App\Actions\Tickets;
 
+use App\Enums\StatusTransitionSource;
+use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
+use App\Events\TicketStatusChanged;
 use App\Exceptions\InvalidTicketStatusTransition;
+use App\Models\Customer;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 class TransitionTicketStatus
 {
-    public function execute(Ticket $ticket, TicketStatus $to): Ticket
-    {
-        return DB::transaction(function () use ($ticket, $to) {
+    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+
+    public function execute(
+        Ticket $ticket,
+        TicketStatus $to,
+        User|Customer|null $actor = null,
+        StatusTransitionSource $source = StatusTransitionSource::Standalone,
+    ): Ticket {
+        return DB::transaction(function () use ($ticket, $to, $actor, $source) {
             $from = $ticket->status;
             $allowed = $this->allowedTransitions()[$from->value] ?? [];
 
@@ -21,7 +32,28 @@ class TransitionTicketStatus
 
             $ticket->update(['status' => $to]);
 
-            return $ticket->refresh();
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::StatusChanged,
+                actor: $actor,
+                payload: [
+                    'from' => $from->value,
+                    'to' => $to->value,
+                    'source' => $source->value,
+                ],
+            );
+
+            $updated = $ticket->refresh();
+
+            TicketStatusChanged::dispatch(
+                $updated,
+                $from,
+                $to,
+                $actor instanceof User ? $actor : null,
+                $source,
+            );
+
+            return $updated;
         });
     }
 

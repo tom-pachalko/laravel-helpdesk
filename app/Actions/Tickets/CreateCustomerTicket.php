@@ -3,8 +3,10 @@
 namespace App\Actions\Tickets;
 
 use App\Actions\Attachments\StoreMessageAttachments;
+use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Events\TicketCreated;
 use App\Models\Customer;
 use App\Models\Message;
 use App\Models\Ticket;
@@ -13,7 +15,10 @@ use Illuminate\Support\Facades\DB;
 
 class CreateCustomerTicket
 {
-    public function __construct(private readonly StoreMessageAttachments $storeMessageAttachments) {}
+    public function __construct(
+        private readonly StoreMessageAttachments $storeMessageAttachments,
+        private readonly RecordTicketEvent $recordTicketEvent,
+    ) {}
 
     /**
      * @param  array<int|string, mixed>  $attachments
@@ -44,6 +49,18 @@ class CreateCustomerTicket
             ]);
 
             $this->storeMessageAttachments->execute($message, $attachments);
+
+            $this->recordTicketEvent->execute(
+                ticket: $ticket,
+                type: TicketEventType::Created,
+                actor: $customer,
+                payload: [
+                    'message_id' => $message->id,
+                    'attachments_count' => count($attachments),
+                ],
+            );
+
+            TicketCreated::dispatch($ticket);
 
             return $ticket;
         });

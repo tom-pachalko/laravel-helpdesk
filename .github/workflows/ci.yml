@@ -40,7 +40,7 @@ jobs:
         run: vendor/bin/phpstan analyse --memory-limit=1G
 
       - name: PHPMD
-        run: vendor/bin/phpmd app text phpmd.xml --no-cache
+        run: vendor/bin/phpmd analyze app --format text --ruleset phpmd.xml --no-cache
 
       - name: Pest
         run: php artisan test

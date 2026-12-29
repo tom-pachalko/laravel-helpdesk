@@ -6,6 +6,7 @@ use App\Actions\Staff\SyncCompanyAgents;
 use App\Enums\Role;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Models\Company;
+use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -59,6 +60,7 @@ class EditCompany extends EditRecord
     {
         /** @var Company $company */
         $company = $this->getRecord();
-        app(SyncCompanyAgents::class)->execute($company, $this->agentIds);
+        $actor = auth('web')->user();
+        app(SyncCompanyAgents::class)->execute($company, $this->agentIds, $actor instanceof User ? $actor : null);
     }
 }

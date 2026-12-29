@@ -67,12 +67,12 @@ phpstan: ## Run Larastan / PHPStan
 	$(PHP) vendor/bin/phpstan analyse --memory-limit=1G
 
 phpmd: ## Run PHPMD
-	$(PHP) vendor/bin/phpmd app text phpmd.xml --no-cache
+	$(PHP) sh -c 'rm -rf ~/.pdepend /tmp/pdepend* && vendor/bin/phpmd analyze app --format text --ruleset phpmd.xml --no-cache'
 
 qa: ## Gate: Pint --test + PHPStan + PHPMD
 	$(PHP) vendor/bin/pint --test
 	$(PHP) vendor/bin/phpstan analyse --memory-limit=1G
-	$(PHP) vendor/bin/phpmd app text phpmd.xml --no-cache
+	$(PHP) sh -c 'rm -rf ~/.pdepend /tmp/pdepend* && vendor/bin/phpmd analyze app --format text --ruleset phpmd.xml --no-cache'
 
 test: ## Run all Pest tests
 	$(PHP) php artisan test
