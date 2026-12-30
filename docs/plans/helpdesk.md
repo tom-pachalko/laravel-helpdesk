@@ -263,10 +263,10 @@ Tests in CI-less local MVP: Redis queue uses sync/fake in the test env (see Impl
 - **7.2 Mail & `ticket_events`** — transactional `ticket_events` audit log (`TicketEventType` via `RecordTicketEvent`) across ticket creation, guest claims, replies, internal notes, status/priority changes, and assignments (including cascading scope unassignments), rendered as a staff-only **Activity** timeline on Filament `ViewTicket`; after-commit Domain Events (`ShouldDispatchAfterCommit`) + auto-discovered Listeners queueing `ShouldQueue` Markdown Mailables onto **Redis** (`make queue-work` → Mailpit) for ticket creation, public staff replies, standalone `Resolved`/`Closed` transitions, staff assignments, and customer replies (with dynamic guest/portal links and `sync`/`array` test coverage) — plan: [`docs/superpowers/plans/2026-12-29-impl-7-2-events-and-mail.md`](../superpowers/plans/2026-12-29-impl-7-2-events-and-mail.md)
 
 ### 8. Demo polish
-- Demo seeder + README accounts
-- Pest feature tests for happy paths
-- README: stack, quick start, Laravel topics map, screenshots
-- `make qa` green
+- Idempotent multi-company `DatabaseSeeder` (`Acme Support` & `Globex Industries`, 3 active staff & 2 verified customer accounts, 5 action-driven tickets wrapped in `Event::fakeFor(...)` with populated `ticket_events` timelines, internal note, and deterministic claimable guest token `11111111-1111-4111-8111-111111111111`)
+- Cross-boundary Pest E2E happy-path feature test (`EndToEndHelpdeskFlowTest`: guest submission → signed tracking → Filament assignment, internal note & reply → customer claim & private PDF attachment → staff download, resolution, `Activity` timeline & queued mail) + expanded `DatabaseSeederTest`
+- Complete English `README.md` (surfaces, stack, Mermaid workflow diagram, quick start, demo accounts & claim walkthrough, `docs/screenshots/` placeholders + capture guide, architecture & Laravel mechanisms map, Makefile & QA reference)
+- `make test` and `make qa` green — plan: [`docs/superpowers/plans/2026-12-30-impl-8-demo-polish.md`](../superpowers/plans/2026-12-30-impl-8-demo-polish.md)
 
 **MVP done when** the happy path works end-to-end.
 

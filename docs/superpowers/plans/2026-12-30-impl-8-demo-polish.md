@@ -294,11 +294,11 @@ Summarize Slice 8a changes and verification output. Wait for user OK before Task
 - Consumes: `Makefile` targets, `DatabaseSeeder` accounts & `CLAIMABLE_GUEST_TRACKING_TOKEN` (`11111111-1111-4111-8111-111111111111`), Docker Compose service URLs/ports (`http://laravel-helpdesk.localhost`, `/admin`, `:8025`, `:8081`, `:3306`)
 - Produces: Complete `README.md`, `docs/screenshots/README.md`, and updated `docs/plans/helpdesk.md` § B.8
 
-- [ ] **Step 1: Write `docs/screenshots/README.md` capture checklist**
+- [x] **Step 1: Write `docs/screenshots/README.md` capture checklist**
 
 Document the 4 expected screenshot files (`01-guest-portal.png`, `02-customer-portal.png`, `03-staff-ticket-queue.png`, `04-staff-ticket-view.png`), recommended `1440x900` viewport, and exact seeded route/account for each shot.
 
-- [ ] **Step 2: Replace stock `README.md` with complete product & engineering documentation**
+- [x] **Step 2: Replace stock `README.md` with complete product & engineering documentation**
 
 Include:
 1. Title & three-surface overview (Public Guest Portal `/` & `/tickets/track`, Authenticated Customer Portal `/portal`, Company-Scoped Filament v5 Staff Panel `/admin`).
@@ -310,15 +310,15 @@ Include:
 7. Architecture & Laravel Mechanisms table (Service Container Contracts & `AppServiceProvider::register()`, Dual Session Guards & Password Brokers, Company-Scoped Policies & Gates, Transactional Actions & Status State Machine, Private UUID Attachments, After-Commit Events & Queued Redis Mail, `Model::preventLazyLoading()` & Query Scopes).
 8. Makefile & Quality Gate reference (`make test`, `make test-coverage`, `make qa`, `make pint`, `make pint-fix`, `make phpstan`, `make phpmd`, `make xdebug-on` / `make xdebug-off`).
 
-- [ ] **Step 3: Sync `docs/plans/helpdesk.md` § B.8**
+- [x] **Step 3: Sync `docs/plans/helpdesk.md` § B.8**
 
 Update § B.8 (`8. Demo polish`) to summarize the delivered multi-company idempotent demo seeder, cross-boundary E2E happy-path Pest test, `README.md` (stack, quick start, demo accounts & claimable token, Mermaid flow, screenshot placeholders, Laravel mechanisms map), and link [`docs/superpowers/plans/2026-12-30-impl-8-demo-polish.md`](../superpowers/plans/2026-12-30-impl-8-demo-polish.md).
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (102 passed tests; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — run final Senior Code Reviewer pass and present MVP completion summary**
+- [x] **Step 5: Checkpoint — run final Senior Code Reviewer pass and present MVP completion summary**
 
 Run Senior Code Reviewer subagent across Impl 8 (verifying every command, URL, account, Mermaid diagram, and test against the spec & codebase) and present final summary for user review and commit.
