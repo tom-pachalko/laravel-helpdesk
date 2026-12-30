@@ -2,7 +2,7 @@
 
 namespace App\Actions\Staff;
 
-use App\Actions\Tickets\RecordTicketEvent;
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\Role;
 use App\Enums\TicketEventType;
 use App\Models\Company;
@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 class SyncCompanyAgents
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     /**
      * @param  array<int, int|string>  $agentIds

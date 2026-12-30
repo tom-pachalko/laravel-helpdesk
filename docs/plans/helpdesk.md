@@ -313,6 +313,6 @@ Canonical detail: [`docs/superpowers/specs/2026-12-18-laravel-mechanisms-map-des
 
 | Bucket | Mechanisms |
 |--------|------------|
-| **MVP** | Container/providers as needed; Eloquent (no EAV, no Repository-for-everything); enum casts; eager load on lists/threads; `Model::preventLazyLoading()` in `local` + `testing`; query scopes (company, open/closed); Policies (+ light Gates); Form Requests for classic HTTP / Livewire `rules()`; status transition Action; Events + `ShouldQueue` mail; Jobs + Redis; `DB::transaction` in Actions; Artisan/Make as needed; simple cache OK |
+| **MVP** | Container/providers (`app/Contracts` + `AppServiceProvider::register()` bindings for attachment storage & ticket event recording); Eloquent (no EAV, no Repository-for-everything); enum casts; eager load on lists/threads; `Model::preventLazyLoading()` in `local` + `testing`; query scopes (company, open/closed); Policies (+ light Gates); Form Requests for classic HTTP / Livewire `rules()`; status transition Action; Events + `ShouldQueue` mail; Jobs + Redis; `DB::transaction` in Actions; Artisan/Make as needed; simple cache OK |
 | **Later** | Horizon; Scheduler (e.g. auto-close stale); `lockForUpdate` if assignment races; Pipeline if transition rules grow complex; API Resources only if a JSON API appears; cache tags when invalidation is real |
 | **Skip** | Contextual Binding without two real implementations; EAV; Repository wrapping every model; interceptor-style Decorators “for show”; API Resources without an API; Horizon/Schedule/cache-tags only to pad a topics list |

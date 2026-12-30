@@ -2,7 +2,8 @@
 
 namespace App\Actions\Tickets;
 
-use App\Actions\Attachments\StoreMessageAttachments;
+use App\Contracts\Attachments\StoresMessageAttachments;
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\StatusTransitionSource;
 use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
@@ -17,8 +18,8 @@ class AddStaffMessage
 {
     public function __construct(
         private readonly TransitionTicketStatus $transitionTicketStatus,
-        private readonly StoreMessageAttachments $storeMessageAttachments,
-        private readonly RecordTicketEvent $recordTicketEvent,
+        private readonly StoresMessageAttachments $storeMessageAttachments,
+        private readonly RecordsTicketEvents $recordTicketEvent,
     ) {}
 
     /**

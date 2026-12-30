@@ -68,7 +68,7 @@
   - `App\Contracts\Attachments\StoresMessageAttachments::execute(Message $message, array $files): array`
   - `App\Contracts\Tickets\RecordsTicketEvents::execute(Ticket $ticket, TicketEventType $type, User|Customer|null $actor = null, array $payload = []): TicketEvent`
 
-- [ ] **Step 1: Write the failing container binding & DI test in `tests/Feature/Providers/ServiceContainerBindingsTest.php`**
+- [x] **Step 1: Write the failing container binding & DI test in `tests/Feature/Providers/ServiceContainerBindingsTest.php`**
 
 ```php
 <?php
@@ -193,12 +193,12 @@ it('allows swapping StoresMessageAttachments and RecordsTicketEvents via the con
 });
 ```
 
-- [ ] **Step 2: Run the targeted container test to verify RED**
+- [x] **Step 2: Run the targeted container test to verify RED**
 
 Run: `make artisan cmd="test tests/Feature/Providers/ServiceContainerBindingsTest.php"`
 Expected: FAIL (`Target [App\Contracts\Attachments\StoresMessageAttachments] is not instantiable` / interface not found).
 
-- [ ] **Step 3: Implement the two contracts, `AppServiceProvider::register()` bindings, Action constructor updates, and `docs/plans/helpdesk.md` § E sync**
+- [x] **Step 3: Implement the two contracts, `AppServiceProvider::register()` bindings, Action constructor updates, and `docs/plans/helpdesk.md` § E sync**
 
 - Create `app/Contracts/Attachments/StoresMessageAttachments.php` and add `implements StoresMessageAttachments` to `App\Actions\Attachments\StoreMessageAttachments`.
 - Create `app/Contracts/Tickets/RecordsTicketEvents.php` and add `implements RecordsTicketEvents` to `App\Actions\Tickets\RecordTicketEvent`.
@@ -206,11 +206,11 @@ Expected: FAIL (`Target [App\Contracts\Attachments\StoresMessageAttachments] is 
 - Update the constructors of the 11 consuming Actions listed in **Files** to type-hint `StoresMessageAttachments` and/or `RecordsTicketEvents`.
 - Update `docs/plans/helpdesk.md` § E (*MVP* mechanisms row) to note `app/Contracts` + `AppServiceProvider::register()` bindings.
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (101 passed tests; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — run Senior Code Reviewer pass and present summary for user review & commit**
+- [x] **Step 5: Checkpoint — run Senior Code Reviewer pass and present summary for user review & commit**
 
 Run Senior Code Reviewer subagent on the DI refactor and present summary for user review.

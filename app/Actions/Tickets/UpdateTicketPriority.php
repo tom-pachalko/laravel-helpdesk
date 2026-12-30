@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Models\Ticket;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class UpdateTicketPriority
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function execute(Ticket $ticket, TicketPriority $priority, ?User $actor = null): Ticket
     {

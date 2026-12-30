@@ -2,13 +2,14 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Models\Customer;
 use App\Models\Ticket;
 use App\Models\TicketEvent;
 use App\Models\User;
 
-class RecordTicketEvent
+class RecordTicketEvent implements RecordsTicketEvents
 {
     /**
      * @param  array<string, mixed>  $payload
