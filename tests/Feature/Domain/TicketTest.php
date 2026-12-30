@@ -3,8 +3,9 @@
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
+use Illuminate\Support\Facades\DB;
 
-it('casts status and priority', function () {
+it('casts status and integer-backed priority', function () {
     $ticket = Ticket::factory()->create([
         'status' => TicketStatus::Open,
         'priority' => TicketPriority::High,
@@ -12,6 +13,10 @@ it('casts status and priority', function () {
 
     expect($ticket->status)->toBe(TicketStatus::Open)
         ->and($ticket->priority)->toBe(TicketPriority::High)
+        ->and(TicketPriority::Low->value)->toBe(1)
+        ->and(TicketPriority::Medium->value)->toBe(2)
+        ->and(TicketPriority::High->value)->toBe(3)
+        ->and((int) DB::table('tickets')->where('id', $ticket->id)->value('priority'))->toBe(3)
         ->and($ticket->tracking_token)->not->toBeEmpty();
 });
 

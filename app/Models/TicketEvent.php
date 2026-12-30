@@ -114,12 +114,28 @@ class TicketEvent extends Model
      */
     private function priorityChangedSummary(array $payload): string
     {
-        $fromRaw = is_string($payload['from'] ?? null) ? $payload['from'] : '';
-        $toRaw = is_string($payload['to'] ?? null) ? $payload['to'] : '';
-        $fromLabel = TicketPriority::tryFrom($fromRaw)?->label() ?? $fromRaw;
-        $toLabel = TicketPriority::tryFrom($toRaw)?->label() ?? $toRaw;
+        $fromLabel = $this->resolvePriorityLabel($payload['from'] ?? null);
+        $toLabel = $this->resolvePriorityLabel($payload['to'] ?? null);
 
         return "Priority changed from {$fromLabel} to {$toLabel}";
+    }
+
+    private function resolvePriorityLabel(mixed $raw): string
+    {
+        if (is_int($raw) || (is_string($raw) && ctype_digit($raw))) {
+            return TicketPriority::tryFrom((int) $raw)?->label() ?? (string) $raw;
+        }
+
+        if (is_string($raw)) {
+            return match ($raw) {
+                'low' => TicketPriority::Low->label(),
+                'medium' => TicketPriority::Medium->label(),
+                'high' => TicketPriority::High->label(),
+                default => $raw,
+            };
+        }
+
+        return '';
     }
 
     /**

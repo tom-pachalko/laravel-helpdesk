@@ -3,6 +3,7 @@
 use App\Models\Customer;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\Support\Enums\Width;
 
 it('redirects unauthenticated /admin requests to /admin/login while keeping /portal redirecting to customer /login', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
@@ -17,7 +18,9 @@ it('allows active admin and agent into /admin and blocks customers while keeping
 
     $panel = Filament::getPanel('admin');
 
-    expect($admin->canAccessPanel($panel))->toBeTrue()
+    expect($panel->getMaxContentWidth())->toBe(Width::Full)
+        ->and($panel->isSidebarCollapsibleOnDesktop())->toBeTrue()
+        ->and($admin->canAccessPanel($panel))->toBeTrue()
         ->and($agent->canAccessPanel($panel))->toBeTrue();
 
     $this->actingAs($admin, 'web')

@@ -2,11 +2,11 @@
 
 namespace App\Enums;
 
-enum TicketPriority: string
+enum TicketPriority: int
 {
-    case Low = 'low';
-    case Medium = 'medium';
-    case High = 'high';
+    case Low = 1;
+    case Medium = 2;
+    case High = 3;
 
     public function label(): string
     {

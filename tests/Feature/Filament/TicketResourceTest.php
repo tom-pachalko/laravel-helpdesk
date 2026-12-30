@@ -141,3 +141,19 @@ it('renders public and internal messages and posts internal notes or status-tran
 
     expect($ticket->fresh()->status)->toBe(TicketStatus::InProgress);
 });
+
+it('sorts ListTickets by priority severity order instead of alphabetical string order', function () {
+    $admin = User::factory()->admin()->create();
+
+    $medium = Ticket::factory()->create(['priority' => TicketPriority::Medium]);
+    $high = Ticket::factory()->create(['priority' => TicketPriority::High]);
+    $low = Ticket::factory()->create(['priority' => TicketPriority::Low]);
+
+    $this->actingAs($admin, 'web');
+
+    Livewire::test(ListTickets::class)
+        ->sortTable('priority', 'asc')
+        ->assertCanSeeTableRecords([$low, $medium, $high], inOrder: true)
+        ->sortTable('priority', 'desc')
+        ->assertCanSeeTableRecords([$high, $medium, $low], inOrder: true);
+});
