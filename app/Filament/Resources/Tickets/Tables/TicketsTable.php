@@ -26,6 +26,7 @@ class TicketsTable
                 TextColumn::make('subject')
                     ->searchable()
                     ->limit(50)
+                    ->wrap()
                     ->weight('medium'),
                 TextColumn::make('status')
                     ->badge()
@@ -39,6 +40,7 @@ class TicketsTable
                     }),
                 TextColumn::make('priority')
                     ->badge()
+                    ->sortable()
                     ->formatStateUsing(static fn (TicketPriority $state): string => $state->label())
                     ->color(static fn (TicketPriority $state): string => match ($state) {
                         TicketPriority::Low => 'gray',

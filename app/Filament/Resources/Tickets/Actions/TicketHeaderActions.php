@@ -171,7 +171,7 @@ class TicketHeaderActions
                 $staff = auth('web')->user();
                 $updated = $updatePriority->execute(
                     $ticket,
-                    TicketPriority::from((string) $data['priority']),
+                    TicketPriority::from((int) $data['priority']),
                     $staff instanceof User ? $staff : null,
                 );
                 $onMutated($updated);

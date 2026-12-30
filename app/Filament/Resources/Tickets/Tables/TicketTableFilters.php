@@ -100,7 +100,7 @@ class TicketTableFilters
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
     private static function priorityOptions(): array
     {
