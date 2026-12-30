@@ -54,7 +54,7 @@
   - `DatabaseSeeder::CLAIMABLE_GUEST_TRACKING_TOKEN = '11111111-1111-4111-8111-111111111111'`
   - Seeded accounts (password `'password'`): `admin@example.com`, `agent@example.com`, `agent.globex@example.com`, `customer@example.com`, `customer.globex@example.com`
 
-- [ ] **Step 1: Expand `tests/Feature/Domain/DatabaseSeederTest.php` and create `tests/Feature/HappyPath/EndToEndHelpdeskFlowTest.php`**
+- [x] **Step 1: Expand `tests/Feature/Domain/DatabaseSeederTest.php` and create `tests/Feature/HappyPath/EndToEndHelpdeskFlowTest.php`**
 
 Update `tests/Feature/Domain/DatabaseSeederTest.php`:
 
@@ -258,12 +258,12 @@ it('completes the full guest -> staff -> customer claim -> private attachment ->
 });
 ```
 
-- [ ] **Step 2: Run the targeted tests to verify RED**
+- [x] **Step 2: Run the targeted tests to verify RED**
 
 Run: `make artisan cmd="test tests/Feature/Domain/DatabaseSeederTest.php tests/Feature/HappyPath/EndToEndHelpdeskFlowTest.php"`
 Expected: `DatabaseSeederTest` FAILS (`Undefined constant DatabaseSeeder::CLAIMABLE_GUEST_TRACKING_TOKEN` / unique constraint on second seed).
 
-- [ ] **Step 3: Implement the idempotent, action-driven `DatabaseSeeder` in `database/seeders/DatabaseSeeder.php`**
+- [x] **Step 3: Implement the idempotent, action-driven `DatabaseSeeder` in `database/seeders/DatabaseSeeder.php`**
 
 - Add `public const string CLAIMABLE_GUEST_TRACKING_TOKEN = '11111111-1111-4111-8111-111111111111';` and `private const string SENTINEL_SUBJECT = 'Cannot reset password in portal';`.
 - Seed `Acme Support` and `Globex Industries` via `Company::query()->firstOrCreate(['name' => ...])`.
@@ -272,12 +272,12 @@ Expected: `DatabaseSeederTest` FAILS (`Undefined constant DatabaseSeeder::CLAIMA
 - Return early if `Ticket::query()->where('subject', self::SENTINEL_SUBJECT)->exists()`.
 - Otherwise wrap the 5 demo ticket workflows from the spec inside `Event::fakeFor(function () use (...): void { ... })` using `app(CreateCustomerTicket::class)`, `app(CreateGuestTicket::class)`, `app(AssignTicket::class)`, `app(UpdateTicketPriority::class)`, `app(AddStaffMessage::class)`, and `app(AddCustomerReply::class)`, updating the 5th ticket's `tracking_token` to `self::CLAIMABLE_GUEST_TRACKING_TOKEN`.
 
-- [ ] **Step 4: Run full test suite and quality gate**
+- [x] **Step 4: Run full test suite and quality gate**
 
 Run: `make test && make qa`
 Expected: PASS (102 passed tests; Pint, Larastan level 5, and PHPMD exit 0).
 
-- [ ] **Step 5: Checkpoint — stop for user review and optional commit**
+- [x] **Step 5: Checkpoint — stop for user review and optional commit**
 
 Summarize Slice 8a changes and verification output. Wait for user OK before Task 2.
 
