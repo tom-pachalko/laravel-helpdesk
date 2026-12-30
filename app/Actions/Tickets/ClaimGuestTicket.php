@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Models\Customer;
 use App\Models\Ticket;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class ClaimGuestTicket
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function canClaim(Customer $customer, Ticket $ticket): bool
     {

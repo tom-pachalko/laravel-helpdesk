@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\StatusTransitionSource;
 use App\Enums\TicketEventType;
 use App\Enums\TicketStatus;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 class TransitionTicketStatus
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function execute(
         Ticket $ticket,

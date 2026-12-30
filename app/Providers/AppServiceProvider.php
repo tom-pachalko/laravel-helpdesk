@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Actions\Attachments\StoreMessageAttachments;
+use App\Actions\Tickets\RecordTicketEvent;
+use App\Contracts\Attachments\StoresMessageAttachments;
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\Role;
 use App\Models\Customer;
 use App\Models\User;
@@ -16,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(StoresMessageAttachments::class, StoreMessageAttachments::class);
+        $this->app->bind(RecordsTicketEvents::class, RecordTicketEvent::class);
     }
 
     /**

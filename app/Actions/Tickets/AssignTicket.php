@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\Role;
 use App\Enums\TicketEventType;
 use App\Events\TicketAssigned;
@@ -12,7 +13,7 @@ use InvalidArgumentException;
 
 class AssignTicket
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function isEligibleAssignee(Ticket $ticket, User $candidate): bool
     {

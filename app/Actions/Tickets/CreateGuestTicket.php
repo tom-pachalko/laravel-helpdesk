@@ -2,6 +2,7 @@
 
 namespace App\Actions\Tickets;
 
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
 
 class CreateGuestTicket
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function execute(
         string $requesterName,

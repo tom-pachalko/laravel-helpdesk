@@ -2,7 +2,8 @@
 
 namespace App\Actions\Tickets;
 
-use App\Actions\Attachments\StoreMessageAttachments;
+use App\Contracts\Attachments\StoresMessageAttachments;
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
@@ -16,8 +17,8 @@ use Illuminate\Support\Facades\DB;
 class CreateCustomerTicket
 {
     public function __construct(
-        private readonly StoreMessageAttachments $storeMessageAttachments,
-        private readonly RecordTicketEvent $recordTicketEvent,
+        private readonly StoresMessageAttachments $storeMessageAttachments,
+        private readonly RecordsTicketEvents $recordTicketEvent,
     ) {}
 
     /**

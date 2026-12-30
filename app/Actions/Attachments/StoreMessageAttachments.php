@@ -2,6 +2,7 @@
 
 namespace App\Actions\Attachments;
 
+use App\Contracts\Attachments\StoresMessageAttachments;
 use App\Models\Attachment;
 use App\Models\Message;
 use App\Support\AttachmentUploadRules;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-class StoreMessageAttachments
+class StoreMessageAttachments implements StoresMessageAttachments
 {
     /**
      * @param  array<int|string, mixed>  $files

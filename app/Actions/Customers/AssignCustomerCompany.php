@@ -2,7 +2,7 @@
 
 namespace App\Actions\Customers;
 
-use App\Actions\Tickets\RecordTicketEvent;
+use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\TicketEventType;
 use App\Models\Company;
 use App\Models\Customer;
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class AssignCustomerCompany
 {
-    public function __construct(private readonly RecordTicketEvent $recordTicketEvent) {}
+    public function __construct(private readonly RecordsTicketEvents $recordTicketEvent) {}
 
     public function execute(Customer $customer, ?Company $company, ?User $actor = null): Customer
     {
