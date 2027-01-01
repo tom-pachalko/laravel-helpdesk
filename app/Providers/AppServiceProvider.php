@@ -7,8 +7,10 @@ use App\Actions\Tickets\RecordTicketEvent;
 use App\Contracts\Attachments\StoresMessageAttachments;
 use App\Contracts\Tickets\RecordsTicketEvents;
 use App\Enums\Role;
+use App\Http\Controllers\StaffAuth\FilamentLogoutController;
 use App\Models\Customer;
 use App\Models\User;
+use Filament\Auth\Http\Controllers\LogoutController as BaseFilamentLogoutController;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(StoresMessageAttachments::class, StoreMessageAttachments::class);
         $this->app->bind(RecordsTicketEvents::class, RecordTicketEvent::class);
+        $this->app->bind(BaseFilamentLogoutController::class, FilamentLogoutController::class);
     }
 
     /**
