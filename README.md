@@ -1,5 +1,7 @@
 # Laravel Helpdesk
 
+[![CI](https://github.com/tom-pachalko/laravel-helpdesk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tom-pachalko/laravel-helpdesk/actions/workflows/ci.yml)
+
 Multi-surface customer support helpdesk built with **Laravel 13**, **Livewire 4**, **Filament v5**, **MySQL 9**, and **Redis**.
 
 The application separates customer and staff identities across dedicated session guards, enforces company-scoped ticket visibility through Laravel Policies, stores conversation attachments on a private non-public disk, logs transactional audit events (`ticket_events`), and delivers outbound email notifications asynchronously via Redis queues to Mailpit.
