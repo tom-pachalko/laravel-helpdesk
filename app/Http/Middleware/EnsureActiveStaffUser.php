@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\GuardSessionLogout;
 use Closure;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -20,9 +21,7 @@ class EnsureActiveStaffUser implements AuthenticatesRequests
         $user = Auth::guard('web')->user();
 
         if ($user instanceof User && ! $user->is_active) {
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            GuardSessionLogout::logout($request, 'web');
 
             return redirect()->to(Filament::getLoginUrl());
         }
